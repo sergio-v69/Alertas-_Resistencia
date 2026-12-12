@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+datos/geomin.json
+.DS_Store

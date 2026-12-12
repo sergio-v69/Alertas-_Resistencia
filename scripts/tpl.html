@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alertas SMN Resistencia</title>
+<meta name="claude:search" content="Tablero de alertas meteorológicas oficiales del SMN para Resistencia y el Gran Resistencia (Chaco). Muestra el nivel de alerta actual con su significado, un mapa del NEA con las zonas bajo alerta, la barra de franjas horarias de los próximos días y el texto oficial con sus recomendaciones. Fondo azul noche con colores de alerta amarillo, naranja y rojo; parecido a la app del SMN o a un panel de Defensa Civil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#121d45;--bg3:#1a2656;--ink:#eef1fb;--mut:#a9b2d6;--line:#2c3a73;--ve:#3ccf8e;--am:#f7e463;--na:#f59a23;--ro:#e8452c;--gr:#4a557f;--acc:#4fc1c6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding:6px 0 14px}
+header.top h1{font-size:clamp(24px,4vw,34px)}
+.src{color:var(--mut);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border-radius:14px;padding:18px}
+.now{display:flex;flex-direction:column;gap:14px}
+.lvl{border-radius:12px;padding:18px;color:#0b1433}
+.lvl .k{font-size:14px;font-weight:700;opacity:.8}
+.lvl h2{font-size:clamp(34px,5vw,50px);margin:4px 0 6px}
+.lvl p{margin:0;font-weight:500}
+.next{border:1px solid var(--line);border-radius:12px;padding:14px}
+.next .k,.k2{font-size:13px;color:var(--mut)}
+.next b{font-size:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .btn{min-height:46px;font-weight:700}.btn.pri{background:var(--am);color:#0b1433;border-color:var(--am)}.updbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.updbox p{margin:0 0 8px}
+.stale{background:#3a1d22;border:1px solid var(--ro);border-radius:10px;padding:10px 12px;font-size:14px}
+.meta{font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink)}
+.mapbox{position:relative;padding:10px}
+.mapbox svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:manipulation}
+.maphead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:4px 6px 8px}
+.maphead h3{font-size:18px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prov{fill:#16224f;stroke:#5a6aa8;stroke-width:.35}
+.prov.f{fill:#1b2a63}
+.dep{fill:none;stroke:#3a4a8a;stroke-width:.18}
+.zone{stroke:#0b1433;stroke-width:.3;cursor:pointer;opacity:.82}
+.zone:hover{opacity:1;stroke:#fff;stroke-width:.5}
+.zone.sel{stroke:#fff;stroke-width:.7;opacity:1}
+.ze{fill:none;stroke:#fff;stroke-width:.45;stroke-dasharray:1.5 1;pointer-events:none}
+.lab{fill:#8f9bd0;font:700 4.2px "Red Hat Display",sans-serif;letter-spacing:.2px;pointer-events:none}
+.pt{fill:#fff;stroke:#0b1433;stroke-width:.4}
+.ptl{fill:#fff;font:700 3.6px "Red Hat Text",sans-serif;paint-order:stroke;stroke:#0b1433;stroke-width:.9px;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);padding:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+section{margin-top:16px}
+.fr h2,section>h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.day h3{font-size:16px;margin-bottom:6px}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.cell{border:0;border-radius:8px;min-height:64px;padding:6px 4px;color:#0b1433;font:700 13px/1.2 "Red Hat Text",sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.cell small{font-weight:500;font-size:12px}
+.cell.past{opacity:.45}
+.cell.nd{background:var(--gr);color:var(--ink)}
+.cell.cur{box-shadow:0 0 0 3px #fff inset}
+.cell.sel{outline:3px solid var(--acc);outline-offset:2px}
+.frlab{font-size:13px;color:var(--mut);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:minmax(0,1fr)}}
+.txt blockquote{margin:10px 0;padding:12px 14px;border-left:4px solid var(--am);background:var(--bg3);border-radius:0 10px 10px 0}
+.txt ol{padding-left:22px;margin:8px 0}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;color:#0b1433;font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+tr.hl td{background:var(--bg3)}
+.zinfo{min-height:72px;font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+.drop.on{border-color:var(--acc)}
+textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
+.mean{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.mean{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.mean div{border-radius:10px;padding:10px;color:#0b1433;font-size:14px}
+.mean b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}
+@media(prefers-reduced-motion:no-preference){.cell,.zone{transition:opacity .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>Alertas SMN · Gran Resistencia</h1>
+<div class="src">Fuente: Servicio Meteorológico Nacional, sistema de alerta temprana (feed oficial CAP). <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a></div>
+</header>
+
+<div class="hero">
+<div class="card now">
+<div id="stale" class="stale" hidden></div>
+<div class="lvl" id="lvl"><div class="k">Resistencia, Barranqueras, Fontana y Puerto Vilelas · ahora</div><h2 id="lvlT">…</h2><p id="lvlP"></p></div>
+<div class="next" id="next"><div class="k">Lo que sigue</div><b id="nextT"></b><div id="nextP" class="meta"></div></div>
+<div class="meta" id="meta"></div>
+<div class="acts"><button class="btn" id="upd" type="button">Actualizar datos del SMN</button><button class="btn pri" id="share" type="button">Compartir flyer</button></div>
+<div id="updBox" class="updbox" hidden>
+<p><b>Datos cargados:</b> emisión del SMN del <span id="updEm"></span>. La franja actual y el nivel de ahora se recalcularon con el reloj de tu dispositivo.</p>
+<p>Esta página no puede leer el sitio del SMN por su cuenta, así que el botón no trae emisiones nuevas solo. Para ver si hay una más reciente, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>. Si la hay, podés cargar el archivo oficial abajo o pedirme en Claude que actualice la app, y regenero también el flyer.</p>
+<button class="btn" id="goImp" type="button">Cargar un archivo del SMN</button>
+</div>
+<div id="shareMsg" class="meta" role="status"></div>
+</div>
+
+<div class="card mapbox">
+<div class="maphead"><h3 id="mapT">Zonas bajo alerta</h3><button id="zoom" aria-pressed="false">Acercar al Gran Resistencia</button></div>
+<svg id="map" role="img" aria-label="Mapa del NEA con las zonas bajo alerta del SMN"></svg>
+<div class="legend"><span><i class="sw" style="background:var(--am)"></i>Amarillo</span><span><i class="sw" style="background:var(--na)"></i>Naranja</span><span><i class="sw" style="background:var(--ro)"></i>Rojo</span><span><i class="sw" style="border:1px dashed #fff"></i>Zona de Resistencia</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--na) 0 2px,transparent 2px 4px)"></i>Aviso a corto plazo</span></div>
+<div class="zinfo meta" id="zinfo">Tocá una zona del mapa para ver su vigencia.</div>
+</div>
+</div>
+
+<section class="card fr">
+<h2>Franjas horarias para Resistencia</h2>
+<div class="days" id="days"></div>
+<div class="frlab">Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h (hora argentina). Tocá una franja para ver en el mapa qué zonas tienen alerta en ese momento. El recuadro blanco marca la franja actual.</div>
+</section>
+
+<div class="two">
+<section class="card txt">
+<h2>Texto oficial de la alerta</h2>
+<p><span class="tag" style="background:var(--am)">Amarillo</span> <b>Tormentas</b> · zona Chaco este, que incluye 1° de Mayo, San Fernando, Libertad, General Donovan y Bermejo</p>
+<blockquote id="desc">El área será afectada por tormentas de variada intensidad, algunas fuertes. Estas podrían estar acompañadas por abundantes precipitaciones en cortos períodos, granizo, ráfagas que pueden superar los 70 km/h y actividad eléctrica frecuente. Se esperan valores de precipitación acumulada entre 30 y 70 mm, que pueden ser superados en forma puntual.</blockquote>
+<h3 style="font-size:17px;margin-top:14px">Recomendaciones del SMN</h3>
+<ol>
+<li>Evitá salir.</li>
+<li>No saques la basura y limpiá desagües y sumideros.</li>
+<li>Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua.</li>
+<li>Cerrá y alejate de puertas y ventanas.</li>
+<li>Retirá o asegurá objetos que puedan ser arrastrados por el viento.</li>
+<li>Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado.</li>
+</ol>
+<div class="meta" id="vig"></div>
+</section>
+
+<section class="card">
+<h2>Avisos a corto plazo</h2>
+<div id="avisos"></div>
+<h2 style="margin-top:18px">Qué significa cada nivel</h2>
+<div class="mean">
+<div style="background:var(--ve)"><b>Verde</b>Sin alerta: la emisión no prevé fenómenos peligrosos para la zona.</div>
+<div style="background:var(--am)"><b>Amarillo · Informate</b>Fenómenos que pueden ser peligrosos en forma aislada. Mantenete al tanto.</div>
+<div style="background:var(--na)"><b>Naranja · Preparate</b>Fenómenos peligrosos que pueden causar daños y poner vidas en riesgo.</div>
+<div style="background:var(--ro)"><b>Rojo · Actuá</b>Fenómenos excepcionales y muy peligrosos. Seguí a las autoridades.</div>
+</div>
+</section>
+</div>
+
+<section class="card" id="placa"><h2>Placa para redes (9:16)</h2>
+<p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del sábado 12 a las 18:25 h. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
+<button class="btn pri" id="share2" type="button" style="display:block;margin:6px auto;min-height:46px;font-weight:700">Compartir flyer</button>
+<img src="placa.png?v=3" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<section class="card">
+<h2>Zonas del NEA en esta emisión</h2>
+<div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card">
+<h2>Cargar una emisión nueva</h2>
+<p class="meta">Esta página no puede consultar el SMN por su cuenta. Para actualizarla a mano, descargá desde el <a href="https://ssl.smn.gob.ar/CAP/AR.php">feed CAP del SMN</a> los archivos XML de tormentas (o de otro fenómeno) y soltalos acá. Se procesan en tu navegador, no se envían a ningún lado, y se suman al mapa y a las franjas.</p>
+<div class="drop" id="drop"><p style="margin:0 0 10px">Soltá aquí uno o más archivos CAP (.xml)</p><input type="file" id="file" accept=".xml,text/xml,application/xml" multiple></div>
+<details style="margin-top:10px"><summary>O pegá el texto XML</summary><textarea id="paste" placeholder="&lt;alert xmlns=&quot;urn:oasis:names:tc:emergency:cap:1.2&quot;&gt; …"></textarea><button id="pasteBtn">Procesar texto</button></details>
+<label class="chk"><input type="checkbox" id="utc" checked>Leer las horas del CAP como hora UTC (ver nota)</label>
+<div id="imp" class="meta"></div>
+</section>
+
+<section class="card meta">
+<h2 style="color:var(--ink)">Sobre estos datos</h2>
+<p>Todos los datos de alerta salen del feed oficial CAP del SMN (<a href="https://ssl.smn.gob.ar/CAP/AR.php">ssl.smn.gob.ar/CAP/AR.php</a>) y de su feed de avisos a corto plazo. Los niveles siguen la severidad del CAP: moderada es amarillo, severa es naranja y extrema es rojo. La página calcula con el reloj de tu dispositivo cuál es la franja actual.</p>
+<p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero en esta emisión se comportan como hora UTC: el feed publicado a las 18:36 h ya traía un aviso marcado 21:31, y los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h que muestra la app del SMN. Por eso la página les resta 3 horas. Si al cargar una emisión nueva las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.</p>
+<p><b>No es en vivo.</b> El navegador no permite que esta página consulte el sitio del SMN, así que muestra la emisión copiada al publicarla. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
+</section>
+<footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.</footer>
+</main>
+<script>
+{
+const G=__GEO__;
+const SENT=Date.UTC(2026,11,12,21,25,25), READ=Date.UTC(2026,11,12,22,20);
+const NAMES={ZE:'Chaco este (Resistencia y Gran Resistencia)',ZC:'Chaco centro y sur',Z64:'Chaco norte',Z75:'Chaco oeste',ZCNW:'Corrientes noroeste (incluye la capital)',Z22:'Corrientes nordeste',Z21:'Corrientes oeste (Goya, Esquina)',Z23:'Corrientes centro',Z25:'Corrientes este',ZCS:'Corrientes sur',Z29:'Formosa centro y oeste',Z51:'Formosa este (incluye la capital)',ZFW:'Oeste de Formosa y este de Salta',Z30:'Santa Fe noroeste',Z31:'Santa Fe nordeste (Reconquista)',Z34:'Santiago del Estero sudeste',ZSC:'Santiago del Estero centro',Z92:'Santiago del Estero nordeste',ZM1:'Misiones oeste',ZM2:'Misiones sur'};
+const RAW=[['ZE','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
+['ZC','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
+['ZCNW','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
+['Z22','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
+['Z25','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
+['Z21','2026-12-12T21:25:25Z','2026-12-14T14:59:59Z',1],
+['Z23','2026-12-12T21:25:25Z','2026-12-14T14:59:59Z',1],
+['Z29','2026-12-14T09:00:00Z','2026-12-14T14:59:59Z',1],
+['ZFW','2026-12-13T21:00:00Z','2026-12-14T02:59:59Z',1],
+['Z30','2026-12-12T21:25:25Z','2026-12-13T08:59:59Z',1],
+['Z30','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
+['Z30','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
+['Z31','2026-12-12T21:25:25Z','2026-12-13T08:59:59Z',1],
+['Z31','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
+['Z31','2026-12-13T15:00:00Z','2026-12-14T14:59:59Z',1],
+['Z34','2026-12-13T03:00:00Z','2026-12-13T08:59:59Z',1],
+['Z34','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
+['Z34','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
+['ZSC','2026-12-13T03:00:00Z','2026-12-13T08:59:59Z',1],
+['ZSC','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
+['ZSC','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
+['Z51','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
+['Z51','2026-12-14T09:00:00Z','2026-12-15T08:59:59Z',1],
+['Z64','2026-12-13T21:00:00Z','2026-12-14T14:59:59Z',1],
+['Z75','2026-12-13T09:00:00Z','2026-12-14T14:59:59Z',1],
+['Z92','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
+['ZCS','2026-12-12T21:25:25Z','2026-12-14T08:59:59Z',1],
+['ZM1','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
+['ZM1','2026-12-13T21:00:00Z','2026-12-14T14:59:59Z',1],
+['ZM1','2026-12-14T21:00:00Z','2026-12-15T08:59:59Z',1],
+['ZM2','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
+['ZM2','2026-12-13T21:00:00Z','2026-12-15T08:59:59Z',1]];
+const items=RAW.map(r=>({z:r[0],a:Date.parse(r[1]),b:Date.parse(r[2])+1000,l:r[3],ev:'Tormentas'}));
+const AVISOS=[];
+const LV=[{n:'Sin alerta',c:'var(--ve)',m:'Verde. La emisión no prevé fenómenos peligrosos para la zona en este momento.'},{n:'Amarillo',c:'var(--am)',m:'Informate. Fenómenos que pueden ser peligrosos en forma aislada.'},{n:'Naranja',c:'var(--na)',m:'Preparate. Fenómenos peligrosos que pueden causar daños y riesgo para la vida.'},{n:'Rojo',c:'var(--ro)',m:'Actuá. Fenómenos excepcionales y muy peligrosos.'}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['dom','lun','mar','mié','jue','vie','sáb'],DL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const art=ms=>new Date(ms-3*3600e3);
+const p2=n=>String(n).padStart(2,'0');
+const hm=ms=>{const d=art(ms);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())};
+const dt=ms=>{const d=art(ms);return DN[d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' '+hm(ms)+' h'};
+const FR=['Madrugada','Mañana','Tarde','Noche'];
+const DAYS=[12,13,14];
+const cells=[];DAYS.forEach(d=>[0,6,12,18].forEach((h,i)=>cells.push({d,i,a:Date.UTC(2026,11,d,h+3),b:Date.UTC(2026,11,d,h+9)})));
+const zl=(z,a,b)=>items.reduce((m,it)=>it.z===z&&it.a<b&&it.b>a?Math.max(m,it.l):m,0);
+const resItems=()=>items.filter(it=>it.z==='ZE'||it.res);
+const resLevel=(a,b)=>resItems().reduce((m,it)=>it.a<b&&it.b>a?Math.max(m,it.l):m,0);
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('map');
+const [VW,VH]=G.vb;
+let sel=null,zoom=false,selZone=null;
+const RES=G.pts['Resistencia'];
+function draw(){
+  const t=sel?cells[sel]:null, now=Date.now();
+  const a=t?t.a:now,b=t?t.b:now+1;
+  svg.setAttribute('viewBox',zoom?`${RES[0]-16} ${RES[1]-11} 32 22`:`0 0 ${VW} ${VH}`);
+  let h='<defs><pattern id="hat" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.8" height="1.6" fill="#f59a23"/></pattern></defs>';
+  h+=G.prov.map(p=>`<path class="prov${p.n==='Chaco'?' f':''}" d="${p.d}"><title>${esc(p.n)}</title></path>`).join('');
+  h+=G.chaco.concat(G.ctes).map(p=>`<path class="dep" d="${p.d}"/>`).join('');
+  const zs=Object.keys(G.zones).concat(items.filter(i=>i.pd).map(i=>i.z));
+  const seen=new Set();
+  for(const z of zs){ if(seen.has(z))continue; seen.add(z);
+    const l=zl(z,a,b); if(!l)continue;
+    const d=G.zones[z]?G.zones[z].d:items.find(i=>i.z===z).pd;
+    h+=`<path class="zone${selZone===z?' sel':''}" data-z="${esc(z)}" d="${d}" fill="${LV[l].c}"><title>${esc(NAMES[z]||z)}</title></path>`;
+  }
+  for(const av of AVISOS) if(av.a<b&&av.b>a) h+=`<path d="${av.d}" fill="url(#hat)" stroke="#f59a23" stroke-width=".5"><title>${esc(av.t)}</title></path>`;
+  h+=`<path class="ze" d="${G.zones.ZE.d}"/>`;
+  if(!zoom) h+=Object.entries(G.labs).map(([n,[x,y]])=>`<text class="lab" x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`).join('');
+  const pts=zoom?['Resistencia','Barranqueras','Fontana','Puerto Vilelas','Corrientes']:['Resistencia','Corrientes','Formosa','Pcia. R. Sáenz Peña','Reconquista','Goya'];
+  const s=zoom?.35:1, fs=zoom?1.1:3.6;
+  const off={Barranqueras:[1,1.2],'Puerto Vilelas':[1,2.2],Fontana:[-1,-1],Corrientes:[1,-0.6],Resistencia:[zoom?-1:-2,zoom?-0.8:-2]};
+  h+=pts.map(n=>{const [x,y]=G.pts[n];const o=off[n]||[2,1.2];const anc=o[0]<0?'end':'start';const lab=(!zoom&&n==='Resistencia')?'Resistencia (AMGR)':n;
+    return `<circle class="pt" cx="${x}" cy="${y}" r="${(n==='Resistencia'?1.5:1)*s}"/><text class="ptl" style="font-size:${fs}px;stroke-width:${zoom?.3:.9}px" x="${x+o[0]*s}" y="${y+o[1]*s}" text-anchor="${anc}">${esc(lab)}</text>`}).join('');
+  svg.innerHTML=h;
+  document.getElementById('mapT').textContent=t?`Zonas con alerta: ${DN[new Date(Date.UTC(2026,11,t.d)).getUTCDay()]} ${t.d} · ${FR[t.i].toLowerCase()}`:'Zonas con alerta ahora';
+}
+svg.addEventListener('click',e=>{const p=e.target.closest('[data-z]');if(!p)return;selZone=p.dataset.z;zinfo(selZone);draw()});
+function zinfo(z){
+  const its=items.filter(i=>i.z===z), Z=G.zones[z];
+  const dep=Z&&Z.deps.length?'Departamentos: '+Z.deps.map(d=>d.replace(/ \((Chaco|Corrientes)\)/,'')).join(', ')+'. ':'';
+  document.getElementById('zinfo').innerHTML=`<b style="color:var(--ink)">${esc(NAMES[z]||z)}</b><br>${esc(dep)}${its.map(i=>`${esc(i.ev)} ${esc(LV[i.l].n.toLowerCase())}: ${esc(dt(i.a))} a ${esc(dt(i.b-1000))}`).join('<br>')}`;
+}
+document.getElementById('zoom').addEventListener('click',e=>{zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom);e.currentTarget.textContent=zoom?'Ver todo el NEA':'Acercar al Gran Resistencia';draw()});
+function franjas(){
+  const now=Date.now();
+  document.getElementById('days').innerHTML=DAYS.map(d=>{
+    const wd=new Date(Date.UTC(2026,11,d)).getUTCDay();
+    return `<div class="day"><h3>${DL[wd]} ${d}</h3><div class="cells">${cells.map((c,k)=>c.d!==d?'':(()=>{
+      const nd=c.b<=SENT, l=resLevel(c.a,c.b), cur=now>=c.a&&now<c.b, past=c.b<=now;
+      const cls='cell'+(nd?' nd':'')+(past&&!nd?' past':'')+(cur?' cur':'')+(sel===k?' sel':'');
+      const txt=nd?'sin dato':LV[l].n;
+      return `<button class="${cls}" data-k="${k}" style="${nd?'':'background:'+LV[l].c}" aria-label="${FR[c.i]} del ${DL[wd]} ${d}: ${txt}">${FR[c.i].slice(0,3)}.<small>${txt}</small></button>`})()).join('')}</div></div>`}).join('');
+}
+document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;sel=sel===k?null:k;franjas();draw()});
+function status(){
+  const now=Date.now(), l=resLevel(now,now+1);
+  const L=document.getElementById('lvl');L.style.background=LV[l].c;
+  const act=resItems().filter(i=>i.a<=now&&i.b>now);
+  document.getElementById('lvlT').textContent=l?`${LV[l].n} por ${act[0].ev.toLowerCase()}`:'Sin alerta';
+  document.getElementById('lvlP').textContent=LV[l].m+(act.length?` Vigente hasta el ${dt(Math.max(...act.map(i=>i.b))-1000)}.`:'');
+  // next change
+  const ts=[...new Set(resItems().flatMap(i=>[i.a,i.b]))].filter(t=>t>now).sort((x,y)=>x-y);
+  let nx=null;for(const t of ts){const l2=resLevel(t,t+1);if(l2!==l){nx={t,l:l2};break}}
+  const N=document.getElementById('next');
+  if(nx){const it=resItems().find(i=>i.a<=nx.t&&i.b>nx.t);
+    document.getElementById('nextT').innerHTML=`<span class="tag" style="background:${LV[nx.l].c}">${esc(LV[nx.l].n)}</span> ${nx.l?'por '+esc(it.ev.toLowerCase())+' desde el':'desde el'} ${esc(dt(nx.t))}`;
+    let end=null;if(nx.l){for(const t2 of ts){if(t2>nx.t&&resLevel(t2,t2+1)===0){end=t2;break}}}
+    document.getElementById('nextP').textContent=end?`Según esta emisión sigue hasta el ${dt(end-1000)}. Mirá las franjas para el detalle.`:'';
+    N.hidden=false;
+  } else {document.getElementById('nextT').textContent='Sin cambios previstos en esta emisión';document.getElementById('nextP').textContent='';}
+  const last=Math.max(...cells.map(c=>c.b));
+  const age=(now-SENT)/3600e3;
+  const st=document.getElementById('stale');
+  if(now>last){st.hidden=false;st.innerHTML='Esta copia ya no cubre el momento actual. Consultá la emisión vigente en <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.'}
+  else if(age>12){st.hidden=false;st.innerHTML=`Esta copia tiene ${Math.round(age)} horas. El SMN pudo haber emitido una nueva: revisá <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.`}
+  else st.hidden=true;
+  document.getElementById('meta').innerHTML=`Emisión del SMN: <b>${esc(dt(SENT))}</b> · copiada del feed oficial el ${esc(dt(READ))}. Los datos no se actualizan solos.`;
+  document.getElementById('vig').textContent='Vigencia para la zona de Resistencia: '+items.filter(i=>i.z==='ZE').map(i=>`${dt(i.a)} a ${dt(i.b-1000)}`).join('; ')+'. Emitida el '+dt(SENT)+'.';
+}
+function avisos(){
+  const now=Date.now();
+  const v=AVISOS.filter(a=>a.b>now);
+  let h=v.length?v.map(a=>`<p><span class="tag" style="background:${LV[a.l].c}">${esc(LV[a.l].n)}</span> <b>${esc(a.t)}</b><br>${esc(a.area)}<br><span class="meta">Emitido ${esc(dt(a.a))}, vence ${esc(dt(a.b))}. No incluye al Chaco.</span></p>`).join(''):'<p>No hay avisos a corto plazo vigentes para el Chaco en la última lectura del feed.</p>';
+  h+=`<p class="meta">En la lectura del feed de las 19:15 h del sábado 12 no había avisos a corto plazo para el Chaco. Más temprano, a las 15:56 h, hubo uno por tormentas para 1° de Mayo, Libertad, San Fernando y Tapenagá, que ya venció. Los avisos a corto plazo duran alrededor de una hora y salen de <a href="https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml">este feed del SMN</a>; esta página no los recibe en vivo.</p>`;
+  document.getElementById('avisos').innerHTML=h;
+}
+function table(){
+  const zs=[...new Set(items.map(i=>i.z))];
+  zs.sort((x,y)=>(x==='ZE'?-1:y==='ZE'?1:0));
+  document.querySelector('#ztab tbody').innerHTML=zs.map(z=>{const its=items.filter(i=>i.z===z);
+    return `<tr class="${z==='ZE'?'hl':''}"><td>${esc(NAMES[z]||z)}</td><td>${[...new Set(its.map(i=>i.ev+' '+LV[i.l].n.toLowerCase()))].map(esc).join(', ')}</td><td>${its.map(i=>esc(dt(i.a)+' a '+dt(i.b-1000))).join('<br>')}</td></tr>`}).join('');
+}
+// CAP import
+const k0=1304.78,rad=x=>x*Math.PI/180,mm=p=>Math.log(Math.tan(Math.PI/4+rad(p)/2));
+const proj=(la,lo)=>[273.1+k0*rad(lo+73.577)-G.x0,k0*(mm(-21.781)-mm(la))-G.y0];
+const pip=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};
+const AMGR=[[-27.4514,-58.9867],[-27.4847,-58.9392],[-27.418,-59.028],[-27.513,-58.938]];
+const SEV={Moderate:1,Severe:2,Extreme:3};
+let nimp=0;
+function parseCAP(txt,name){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');
+  if(doc.querySelector('parsererror'))return `${name}: no es un XML válido.`;
+  const out=[];const g=(el,t)=>{const x=el.getElementsByTagNameNS('*',t)[0];return x?x.textContent.trim():''};
+  for(const info of doc.getElementsByTagNameNS('*','info')){
+    const sev=SEV[g(info,'severity')]||0, ev=g(info,'event')||g(info,'headline')||'Alerta';
+    const tm=s=>{if(!s)return NaN;return document.getElementById('utc').checked?Date.parse(s.slice(0,19)+'Z'):Date.parse(s)};
+    const a=tm(g(info,'onset')||g(info,'effective')),b=tm(g(info,'expires'));
+    for(const area of info.getElementsByTagNameNS('*','area')){
+      for(const pg of area.getElementsByTagNameNS('*','polygon')){
+        const ll=pg.textContent.trim().split(/\s+/).map(q=>q.split(',').map(Number)).filter(q=>q.length===2&&q.every(isFinite));
+        if(ll.length<3||!sev||isNaN(a)||isNaN(b))continue;
+        const inRes=AMGR.some(([la,lo])=>pip(lo,la,ll.map(([x,y])=>[y,x])));
+        const P=ll.map(([la,lo])=>proj(la,lo));
+        const z='I'+(++nimp);
+        NAMES[z]=`${ev} (importada${g(area,'areaDesc')?': '+g(area,'areaDesc').slice(0,60):''})`;
+        items.push({z,a,b:b+1000,l:sev,ev,pd:'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',res:inRes});
+        out.push(`${ev} ${LV[sev].n.toLowerCase()}, ${dt(a)} a ${dt(b)}${inRes?' · incluye al Gran Resistencia':''}`);
+      }
+    }
+  }
+  return out.length?`${name}: `+out.join('; '):`${name}: no encontré alertas con polígono, nivel y vigencia.`;
+}
+function addTexts(list){imported=true;const r=list.map(([t,n])=>parseCAP(t,n));document.getElementById('imp').innerHTML=r.map(x=>'<div>'+esc(x)+'</div>').join('')+document.getElementById('imp').innerHTML;all()}
+async function files(fl){const arr=[];for(const f of fl)arr.push([await f.text(),f.name]);addTexts(arr)}
+document.getElementById('file').addEventListener('change',e=>files(e.target.files));
+const dr=document.getElementById('drop');
+dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')});
+dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
+dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');files(e.dataTransfer.files)});
+document.getElementById('pasteBtn').addEventListener('click',()=>{const t=document.getElementById('paste').value;if(t.trim())addTexts([[t,'Texto pegado']])});
+function all(){status();franjas();avisos();table();draw()}
+all();
+setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
+// --- botones actualizar y compartir ---
+let imported=false, flyer=null;
+fetch('placa.png?v=3').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
+const FNAME='alerta-smn-resistencia-12-12-1825.png';
+function smsg(s){document.getElementById('shareMsg').textContent=s}
+document.getElementById('upd').addEventListener('click',()=>{all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
+document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));
+async function doShare(){
+  const note=imported?' El flyer muestra la emisión de las 18:25 h, no los archivos que cargaste.':'';
+  if(!flyer){try{const r=await fetch('placa.png?v=3');flyer=await r.blob()}catch(e){smsg('No pude cargar la imagen. Mantené apretado el flyer de abajo para guardarlo.');return}}
+  const file=new File([flyer],FNAME,{type:'image/png'});
+  if(navigator.canShare&&navigator.share){
+    let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
+    if(ok){try{await navigator.share({files:[file],title:'Alerta Amarillo por tormentas · Gran Resistencia',text:'Alerta Amarillo por tormentas del SMN para Resistencia, Barranqueras, Fontana y Puerto Vilelas. Fuente: smn.gob.ar/alertas'});smsg('Listo.'+note);return}
+      catch(e){if(e&&e.name==='AbortError'){smsg('');return}}}
+  }
+  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:FNAME,data:flyer});smsg('Flyer guardado. Ya lo podés subir a tus redes.'+note);return}
+    catch(e){if(e&&e.code==='declined'){smsg('');return}if(e&&e.code==='rate_limited'){smsg('Esperá un momento y volvé a tocar el botón.');return}}}
+  smsg('Este navegador no deja compartir ni guardar desde la página. Mantené apretado el flyer de abajo o hacé clic derecho y elegí guardar imagen.'+note);
+  document.getElementById('placa').scrollIntoView({block:'start',behavior:'smooth'});
+}
+document.getElementById('share').addEventListener('click',doShare);
+document.getElementById('share2').addEventListener('click',doShare);
+
+}
+</script>
+</body>
+</html>
