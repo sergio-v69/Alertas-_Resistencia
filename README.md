@@ -1,6 +1,6 @@
 # Alertas SMN · Gran Resistencia
 
-App web y flyer vertical (9:16) con las alertas meteorológicas oficiales del Servicio Meteorológico Nacional (SMN) para Resistencia, Barranqueras, Fontana y Puerto Vilelas (Chaco).
+App web y flyer vertical (9:16) de la Subsecretaría de Asuntos Hídricos de la Municipalidad de Resistencia, con las alertas meteorológicas oficiales del Servicio Meteorológico Nacional (SMN) para Resistencia, Barranqueras, Fontana y Puerto Vilelas (Chaco).
 
 ## Qué hace
 

@@ -191,6 +191,10 @@ lg=Image.open(D('assets','logo_municipalidad.png')).convert('RGBA')
 lh=110; lw=lg.width*lh/lg.height
 lg=lg.resize((int(lw*S),int(lh*S)),Image.LANCZOS)
 img.paste(lg,(int(P*S),int((fy2+6)*S)),lg)
+lx2=P+lw+20
+d.line((lx2*S,(fy2+30)*S,lx2*S,(fy2+90)*S),fill=(160,160,160),width=int(2*S))
+T(lx2+18,fy2+38,'Subsecretaría de',F(700,22),DGREY)
+T(lx2+18,fy2+62,'Asuntos Hídricos',F(900,24),GREEN)
 T(1080-P,fy2+46,'Fuente: Servicio Meteorológico Nacional',F(800,21),DGREY,'ra')
 T(1080-P,fy2+74,'Emisión del sábado 12/12 a las 18:25 h',F(600,21),DGREY,'ra')
 out=img.resize((1080,1920),Image.LANCZOS); out.save(sys.argv[1] if len(sys.argv)>1 else D('flyer','flyer.png'),optimize=True)
