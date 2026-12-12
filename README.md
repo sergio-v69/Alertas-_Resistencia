@@ -44,3 +44,5 @@ Para una emisión nueva hay que actualizar `datos/emision_*.py` (y los polígono
 - La app no consulta el SMN por su cuenta: muestra una copia de la emisión del sábado 12/12/2026 a las 18:25 h. Cuando la copia tiene muchas horas o ya no cubre el momento actual, la app lo avisa.
 - El flyer es una imagen fija de esa emisión. Si se carga un archivo nuevo en la app, el mapa y las franjas cambian pero el flyer no.
 - La fuente oficial siempre es https://www.smn.gob.ar/alertas.
+
+La tipografía Nunito (assets/fonts) se distribuye bajo la licencia SIL Open Font License 1.1.
