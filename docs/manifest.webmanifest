@@ -1,0 +1,17 @@
+{
+  "name": "Alertas SMN Gran Resistencia",
+  "short_name": "Alertas SMN",
+  "description": "Alertas meteorológicas oficiales del Servicio Meteorológico Nacional para el Gran Resistencia. Municipalidad de Resistencia, Subsecretaría de Asuntos Hídricos.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1433",
+  "theme_color": "#00893a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

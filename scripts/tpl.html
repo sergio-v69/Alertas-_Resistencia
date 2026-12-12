@@ -105,7 +105,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <div class="acts"><button class="btn" id="upd" type="button">Actualizar datos del SMN</button><button class="btn pri" id="share" type="button">Compartir flyer</button></div>
 <div id="updBox" class="updbox" hidden>
 <p><b>Datos cargados:</b> emisión del SMN del <span id="updEm"></span>. La franja actual y el nivel de ahora se recalcularon con el reloj de tu dispositivo.</p>
-<p>Esta página no puede leer el sitio del SMN por su cuenta, así que el botón no trae emisiones nuevas solo. Para ver si hay una más reciente, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>. Si la hay, podés cargar el archivo oficial abajo o pedirme en Claude que actualice la app, y regenero también el flyer.</p>
+<p>Esta página no puede leer el sitio del SMN por su cuenta, así que el botón no trae emisiones nuevas solo. Para ver si hay una más reciente, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>. Si la hay, podés cargar el archivo oficial abajo.<span class="onlyClaude"> También podés pedirme en Claude que actualice la app, y regenero el flyer.</span></p>
 <button class="btn" id="goImp" type="button">Cargar un archivo del SMN</button>
 </div>
 <div id="shareMsg" class="meta" role="status"></div>
@@ -361,8 +361,9 @@ function all(){status();franjas();avisos();table();draw()}
 all();
 setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
 // --- botones actualizar y compartir ---
+if(/github\.io$/.test(location.hostname))document.querySelectorAll('.onlyClaude').forEach(e=>e.remove());
 let imported=false, flyer=null;
-fetch('placa.png?v=4').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
+if(window.fetch)fetch('placa.png?v=4').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
 const FNAME='alerta-smn-resistencia-12-12-1825.png';
 function smsg(s){document.getElementById('shareMsg').textContent=s}
 document.getElementById('upd').addEventListener('click',()=>{all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});

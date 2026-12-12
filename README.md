@@ -11,10 +11,20 @@ App web y flyer vertical (9:16) de la Subsecretaría de Asuntos Hídricos de la 
 - Permite cargar un archivo CAP (XML) del SMN para sumar una emisión nueva al mapa y a las franjas. Se procesa en el navegador y no se envía a ningún lado.
 - Tiene un botón para compartir el flyer (menú de compartir del teléfono, con descarga de respaldo).
 
+## Instalar en el teléfono
+
+La app está publicada con GitHub Pages en https://sergio-v69.github.io/Alertas-_Resistencia/ y se puede instalar sin cuenta.
+
+- **Android (Chrome):** abrir la dirección, tocar el menú de los tres puntos y elegir "Instalar app" o "Agregar a la pantalla principal".
+- **iPhone (Safari):** abrir la dirección, tocar el botón Compartir y elegir "Agregar a inicio".
+
+Los datos de alerta son los de la última emisión cargada en el repositorio, no se actualizan solos. Para publicar una emisión nueva hay que regenerar la app y el flyer y subir los cambios.
+
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
+| `docs/` | Versión instalable que publica GitHub Pages: `index.html`, `placa.png`, `manifest.webmanifest`, `sw.js` (uso sin conexión) e íconos. La arma `build.py` |
 | `app/` | `index.html` (la app completa, en un solo archivo) y `placa.png` (el flyer que usa el botón de compartir) |
 | `flyer/` | Flyer 1080 x 1920 de la emisión del sábado 12/12/2026 a las 18:25 h |
 | `datos/` | Ítems de la emisión, polígonos de las zonas de alerta copiados del feed CAP y geometría de provincias y departamentos |

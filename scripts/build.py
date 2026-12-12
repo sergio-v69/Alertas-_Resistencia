@@ -95,3 +95,23 @@ tpl=open(os.path.join(B,'scripts','tpl.html'),encoding='utf-8').read()
 open(os.path.join(B,'app','index.html'),'w',encoding='utf-8').write(tpl.replace('__GEO__',json.dumps(G,ensure_ascii=False,separators=(',',':'))))
 for kk,z in zones.items(): print(kk,z['prov'],z['deps'][:12])
 print(len(json.dumps(G)),G['vb'])
+
+# --- versión instalable para GitHub Pages (carpeta docs/) ---
+import shutil
+html=open(os.path.join(B,'app','index.html'),encoding='utf-8').read()
+HEAD=('<link rel="manifest" href="manifest.webmanifest">'
+ '<meta name="theme-color" content="#00893a">'
+ '<link rel="icon" type="image/png" href="icons/favicon-48.png">'
+ '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+ '<meta name="mobile-web-app-capable" content="yes">'
+ '<meta name="apple-mobile-web-app-capable" content="yes">'
+ '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
+ '<meta name="apple-mobile-web-app-title" content="Alertas SMN">')
+SW=('<script>if("serviceWorker" in navigator){addEventListener("load",function(){'
+ 'navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>')
+assert '</head>' in html and '</body>' in html
+docs=html.replace('</head>',HEAD+'</head>',1).replace('</body>',SW+'</body>',1)
+D=os.path.join(B,'docs'); os.makedirs(D,exist_ok=True)
+open(os.path.join(D,'index.html'),'w',encoding='utf-8').write(docs)
+shutil.copy(os.path.join(B,'app','placa.png'),os.path.join(D,'placa.png'))
+print('docs/index.html', len(docs))
