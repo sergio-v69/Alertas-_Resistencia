@@ -26,20 +26,27 @@ Los datos de alerta son los de la última emisión cargada en el repositorio, no
 |---|---|
 | `docs/` | Versión instalable que publica GitHub Pages: `index.html`, `placa.png`, `manifest.webmanifest`, `sw.js` (uso sin conexión) e íconos. La arma `build.py` |
 | `app/` | `index.html` (la app completa, en un solo archivo) y `placa.png` (el flyer que usa el botón de compartir) |
-| `flyer/` | Flyer de alerta 1080 x 1920 de la emisión del sábado 12/12/2026 a las 18:25 h y flyer de recomendaciones para los días de lluvia |
-| `datos/` | Ítems de la emisión, polígonos de las zonas de alerta copiados del feed CAP y geometría de provincias y departamentos |
-| `scripts/` | `build.py` arma `app/index.html` desde `tpl.html`; `placa_muni.py` genera el flyer de alerta y `placa_recos.py` el de recomendaciones, con Pillow |
+| `flyer/` | `flyer_alerta_vigente.png` (flyer de alerta de la última emisión, lo reemplaza la actualización automática) y flyer de recomendaciones para los días de lluvia |
+| `datos/` | `emision.json` (la última emisión leída del feed oficial: zonas, tramos, niveles y texto del SMN) y geometría de provincias y departamentos |
+| `scripts/` | `smn_feed.py` lee el feed del SMN y escribe `datos/emision.json`; `build.py` arma `app/index.html` y `docs/` desde `tpl.html`; `placa_muni.py` genera el flyer de alerta y `placa_recos.py` el de recomendaciones, con Pillow |
 | `assets/` | Logo de la Municipalidad, íconos de ResiBot, teléfono y WhatsApp, íconos de las recomendaciones (tomados de la placa oficial) y la tipografía Nunito |
 
-## Regenerar
+## Actualización automática
+
+La tarea `.github/workflows/actualizar-smn.yml` corre todos los días a las 6:45 y a las 18:45 h (hora argentina), con un reintento a las 7:30 y a las 19:30 h, después de las emisiones ordinarias del SMN. Lee el feed oficial, y si hay una emisión nueva rehace `datos/emision.json`, la app y el flyer de alerta y los publica en GitHub Pages.
+
+- Si el feed no se puede leer, la tarea falla y no publica nada: queda la última emisión válida con su hora.
+- Si la emisión es la misma que ya está publicada, no cambia nada.
+- Para correrla a mano (por ejemplo, ante una emisión extraordinaria): pestaña **Actions**, **Actualizar alertas del SMN**, **Run workflow**. La casilla "Rehacer..." fuerza a regenerar aunque la emisión no haya cambiado.
+
+## Regenerar a mano
 
 ```
 pip install pillow
+python3 scripts/smn_feed.py        # lee el SMN y actualiza datos/emision.json
+python3 scripts/placa_muni.py app/placa.png
 python3 scripts/build.py
-python3 scripts/placa_muni.py flyer/flyer.png
 ```
-
-Para una emisión nueva hay que actualizar `datos/emision_*.py` (y los polígonos si cambian las zonas) y los textos fijos del flyer (vigencia, título y fecha de emisión).
 
 ## De dónde salen los datos
 
@@ -51,8 +58,8 @@ Para una emisión nueva hay que actualizar `datos/emision_*.py` (y los polígono
 
 ## Límites
 
-- La app no consulta el SMN por su cuenta: muestra una copia de la emisión del sábado 12/12/2026 a las 18:25 h. Cuando la copia tiene muchas horas o ya no cubre el momento actual, la app lo avisa.
-- El flyer es una imagen fija de esa emisión. Si se carga un archivo nuevo en la app, el mapa y las franjas cambian pero el flyer no.
+- El navegador no consulta el SMN: la app muestra la última emisión que publicó la tarea automática. El botón Actualizar revisa si hay una publicación más nueva y recarga. Cuando la copia tiene muchas horas o ya no cubre el momento actual, la app lo avisa.
+- Si se carga un archivo a mano en la app, el mapa y las franjas cambian pero el flyer no.
 - La fuente oficial siempre es https://www.smn.gob.ar/alertas.
 
 La tipografía Nunito (assets/fonts) se distribuye bajo la licencia SIL Open Font License 1.1.

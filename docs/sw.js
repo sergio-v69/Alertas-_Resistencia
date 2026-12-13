@@ -1,5 +1,5 @@
 // Primero la red (para ver siempre la última versión publicada); si no hay conexión, la copia guardada.
-const CACHE = 'alertas-smn-v4';
+const CACHE = 'alertas-smn-v5';
 const FILES = ['./', './index.html', './placa.png', './recomendaciones.png', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

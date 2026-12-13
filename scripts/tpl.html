@@ -105,7 +105,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <div class="acts"><button class="btn" id="upd" type="button">Actualizar datos del SMN</button><button class="btn pri" id="share" type="button">Compartir flyer</button></div>
 <div id="updBox" class="updbox" hidden>
 <p><b>Datos cargados:</b> emisión del SMN del <span id="updEm"></span>. La franja actual y el nivel de ahora se recalcularon con el reloj de tu dispositivo.</p>
-<p>Esta página no puede leer el sitio del SMN por su cuenta, así que el botón no trae emisiones nuevas solo. Para ver si hay una más reciente, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>. Si la hay, podés cargar el archivo oficial abajo.<span class="onlyClaude"> También podés pedirme en Claude que actualice la app, y regenero el flyer.</span></p>
+<p id="updAuto" hidden></p><p class="onlyStatic">Esta copia no lee el sitio del SMN por su cuenta. La versión instalable, en <a href="https://sergio-v69.github.io/Alertas-_Resistencia/" target="_blank" rel="noopener">sergio-v69.github.io/Alertas-_Resistencia</a>, se actualiza sola dos veces por día. Para comparar, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>; si hay una emisión más reciente, podés cargar el archivo oficial abajo.<span class="onlyClaude"> También podés pedirme en Claude que actualice esta copia.</span></p>
 <button class="btn" id="goImp" type="button">Cargar un archivo del SMN</button>
 </div>
 <div id="shareMsg" class="meta" role="status"></div>
@@ -128,8 +128,8 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <div class="two">
 <section class="card txt">
 <h2>Texto oficial de la alerta</h2>
-<p><span class="tag" style="background:var(--am)">Amarillo</span> <b>Tormentas</b> · zona Chaco este, que incluye 1° de Mayo, San Fernando, Libertad, General Donovan y Bermejo</p>
-<blockquote id="desc">El área será afectada por tormentas de variada intensidad, algunas fuertes. Estas podrían estar acompañadas por abundantes precipitaciones en cortos períodos, granizo, ráfagas que pueden superar los 70 km/h y actividad eléctrica frecuente. Se esperan valores de precipitación acumulada entre 30 y 70 mm, que pueden ser superados en forma puntual.</blockquote>
+<p id="tagline">__TAGLINE__</p>
+<blockquote id="desc">__DESC__</blockquote>
 <h3 style="font-size:17px;margin-top:14px">Recomendaciones del SMN</h3>
 <ol>
 <li>Evitá salir.</li>
@@ -156,10 +156,10 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 </div>
 
 <section class="card" id="placa"><h2>Placa para redes (9:16)</h2>
-<p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del sábado 12 a las 18:25 h. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
+<p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del __EMI_TXT__. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="share2">Compartir flyer</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth">Compartir los dos flyers</button></div>
 <div class="meta" id="msgPlaca" role="status" style="text-align:center"></div>
-<img src="placa.png?v=6" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<img src="placa.png?v=__VER__" alt="__PLACA_ALT__" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
 <section class="card" id="recos"><h2>Recomendaciones para los días de lluvia (9:16)</h2>
 <p class="meta">Placa aparte con las recomendaciones de la Municipalidad y los teléfonos de Defensa Civil. No depende de la emisión del SMN, así que sirve para cualquier alerta por lluvias o tormentas.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareRecos">Compartir recomendaciones</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth2">Compartir los dos flyers</button></div>
@@ -182,50 +182,20 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <section class="card meta">
 <h2 style="color:var(--ink)">Sobre estos datos</h2>
 <p>Todos los datos de alerta salen del feed oficial CAP del SMN (<a href="https://ssl.smn.gob.ar/CAP/AR.php">ssl.smn.gob.ar/CAP/AR.php</a>) y de su feed de avisos a corto plazo. Los niveles siguen la severidad del CAP: moderada es amarillo, severa es naranja y extrema es rojo. La página calcula con el reloj de tu dispositivo cuál es la franja actual.</p>
-<p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero en esta emisión se comportan como hora UTC: el feed publicado a las 18:36 h ya traía un aviso marcado 21:31, y los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h que muestra la app del SMN. Por eso la página les resta 3 horas. Si al cargar una emisión nueva las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.</p>
-<p><b>No es en vivo.</b> El navegador no permite que esta página consulte el sitio del SMN, así que muestra la emisión copiada al publicarla. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
+<p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero se comportan como hora UTC (los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h de la app del SMN). Por eso se les restan 3 horas. Si al cargar un archivo a mano las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.</p>
+<p><b>Actualización automática.</b> En la versión instalable (GitHub Pages), una tarea programada lee el feed oficial todos los días a las 6:45 y a las 18:45 h, con un segundo intento a las 7:30 y a las 19:30 h, y vuelve a publicar la app y el flyer de alerta. Si el SMN no emitió nada nuevo o el feed no se pudo leer, queda la última emisión válida con su hora. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
 </section>
 <footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.</footer>
 </main>
 <script>
 {
 const G=__GEO__;
-const SENT=Date.UTC(2026,11,12,21,25,25), READ=Date.UTC(2026,11,12,22,20);
-const NAMES={ZE:'Chaco este (Resistencia y Gran Resistencia)',ZC:'Chaco centro y sur',Z64:'Chaco norte',Z75:'Chaco oeste',ZCNW:'Corrientes noroeste (incluye la capital)',Z22:'Corrientes nordeste',Z21:'Corrientes oeste (Goya, Esquina)',Z23:'Corrientes centro',Z25:'Corrientes este',ZCS:'Corrientes sur',Z29:'Formosa centro y oeste',Z51:'Formosa este (incluye la capital)',ZFW:'Oeste de Formosa y este de Salta',Z30:'Santa Fe noroeste',Z31:'Santa Fe nordeste (Reconquista)',Z34:'Santiago del Estero sudeste',ZSC:'Santiago del Estero centro',Z92:'Santiago del Estero nordeste',ZM1:'Misiones oeste',ZM2:'Misiones sur'};
-const RAW=[['ZE','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
-['ZC','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
-['ZCNW','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
-['Z22','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
-['Z25','2026-12-12T21:25:25Z','2026-12-14T20:59:59Z',1],
-['Z21','2026-12-12T21:25:25Z','2026-12-14T14:59:59Z',1],
-['Z23','2026-12-12T21:25:25Z','2026-12-14T14:59:59Z',1],
-['Z29','2026-12-14T09:00:00Z','2026-12-14T14:59:59Z',1],
-['ZFW','2026-12-13T21:00:00Z','2026-12-14T02:59:59Z',1],
-['Z30','2026-12-12T21:25:25Z','2026-12-13T08:59:59Z',1],
-['Z30','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
-['Z30','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
-['Z31','2026-12-12T21:25:25Z','2026-12-13T08:59:59Z',1],
-['Z31','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
-['Z31','2026-12-13T15:00:00Z','2026-12-14T14:59:59Z',1],
-['Z34','2026-12-13T03:00:00Z','2026-12-13T08:59:59Z',1],
-['Z34','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
-['Z34','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
-['ZSC','2026-12-13T03:00:00Z','2026-12-13T08:59:59Z',1],
-['ZSC','2026-12-13T09:00:00Z','2026-12-13T14:59:59Z',2],
-['ZSC','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
-['Z51','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
-['Z51','2026-12-14T09:00:00Z','2026-12-15T08:59:59Z',1],
-['Z64','2026-12-13T21:00:00Z','2026-12-14T14:59:59Z',1],
-['Z75','2026-12-13T09:00:00Z','2026-12-14T14:59:59Z',1],
-['Z92','2026-12-13T15:00:00Z','2026-12-14T02:59:59Z',1],
-['ZCS','2026-12-12T21:25:25Z','2026-12-14T08:59:59Z',1],
-['ZM1','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
-['ZM1','2026-12-13T21:00:00Z','2026-12-14T14:59:59Z',1],
-['ZM1','2026-12-14T21:00:00Z','2026-12-15T08:59:59Z',1],
-['ZM2','2026-12-12T21:25:25Z','2026-12-13T14:59:59Z',1],
-['ZM2','2026-12-13T21:00:00Z','2026-12-15T08:59:59Z',1]];
-const items=RAW.map(r=>({z:r[0],a:Date.parse(r[1]),b:Date.parse(r[2])+1000,l:r[3],ev:'Tormentas'}));
-const AVISOS=[];
+const E=__EMISION__;
+const SENT=Date.parse(E.sent), READ=Date.parse(E.read);
+const NAMES=E.names, RAW=E.items, RESZ=E.res;
+const items=RAW.map(r=>({z:r[0],a:Date.parse(r[1]),b:Date.parse(r[2])+1000,l:r[3],ev:r[4]}));
+const AVISOS=E.avisos.map(v=>({t:v.t,area:v.area,a:Date.parse(v.a),b:Date.parse(v.b),l:v.l,res:v.res,d:v.d}));
+const AUTO=/github\.io$/.test(location.hostname);
 const LV=[{n:'Sin alerta',c:'var(--ve)',m:'Verde. La emisión no prevé fenómenos peligrosos para la zona en este momento.'},{n:'Amarillo',c:'var(--am)',m:'Informate. Fenómenos que pueden ser peligrosos en forma aislada.'},{n:'Naranja',c:'var(--na)',m:'Preparate. Fenómenos peligrosos que pueden causar daños y riesgo para la vida.'},{n:'Rojo',c:'var(--ro)',m:'Actuá. Fenómenos excepcionales y muy peligrosos.'}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['dom','lun','mar','mié','jue','vie','sáb'],DL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -234,10 +204,12 @@ const p2=n=>String(n).padStart(2,'0');
 const hm=ms=>{const d=art(ms);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())};
 const dt=ms=>{const d=art(ms);return DN[d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' '+hm(ms)+' h'};
 const FR=['Madrugada','Mañana','Tarde','Noche'];
-const DAYS=[12,13,14];
-const cells=[];DAYS.forEach(d=>[0,6,12,18].forEach((h,i)=>cells.push({d,i,a:Date.UTC(2026,11,d,h+3),b:Date.UTC(2026,11,d,h+9)})));
+const B0=(()=>{const d=art(SENT);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+3*3600e3})();
+const DAYS=[0,1,2];
+const cells=[];DAYS.forEach(d=>[0,6,12,18].forEach((h,i)=>cells.push({d,i,a:B0+d*864e5+h*3600e3,b:B0+d*864e5+(h+6)*3600e3})));
+const dayD=d=>art(B0+d*864e5);
 const zl=(z,a,b)=>items.reduce((m,it)=>it.z===z&&it.a<b&&it.b>a?Math.max(m,it.l):m,0);
-const resItems=()=>items.filter(it=>it.z==='ZE'||it.res);
+const resItems=()=>items.filter(it=>RESZ.includes(it.z)||it.res);
 const resLevel=(a,b)=>resItems().reduce((m,it)=>it.a<b&&it.b>a?Math.max(m,it.l):m,0);
 const NS='http://www.w3.org/2000/svg';
 const svg=document.getElementById('map');
@@ -259,7 +231,7 @@ function draw(){
     h+=`<path class="zone${selZone===z?' sel':''}" data-z="${esc(z)}" d="${d}" fill="${LV[l].c}"><title>${esc(NAMES[z]||z)}</title></path>`;
   }
   for(const av of AVISOS) if(av.a<b&&av.b>a) h+=`<path d="${av.d}" fill="url(#hat)" stroke="#f59a23" stroke-width=".5"><title>${esc(av.t)}</title></path>`;
-  h+=`<path class="ze" d="${G.zones.ZE.d}"/>`;
+  for(const z of RESZ) if(G.zones[z]) h+=`<path class="ze" d="${G.zones[z].d}"/>`;
   if(!zoom) h+=Object.entries(G.labs).map(([n,[x,y]])=>`<text class="lab" x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`).join('');
   const pts=zoom?['Resistencia','Barranqueras','Fontana','Puerto Vilelas','Corrientes']:['Resistencia','Corrientes','Formosa','Pcia. R. Sáenz Peña','Reconquista','Goya'];
   const s=zoom?.35:1, fs=zoom?1.1:3.6;
@@ -267,7 +239,7 @@ function draw(){
   h+=pts.map(n=>{const [x,y]=G.pts[n];const o=off[n]||[2,1.2];const anc=o[0]<0?'end':'start';const lab=(!zoom&&n==='Resistencia')?'Resistencia (AMGR)':n;
     return `<circle class="pt" cx="${x}" cy="${y}" r="${(n==='Resistencia'?1.5:1)*s}"/><text class="ptl" style="font-size:${fs}px;stroke-width:${zoom?.3:.9}px" x="${x+o[0]*s}" y="${y+o[1]*s}" text-anchor="${anc}">${esc(lab)}</text>`}).join('');
   svg.innerHTML=h;
-  document.getElementById('mapT').textContent=t?`Zonas con alerta: ${DN[new Date(Date.UTC(2026,11,t.d)).getUTCDay()]} ${t.d} · ${FR[t.i].toLowerCase()}`:'Zonas con alerta ahora';
+  document.getElementById('mapT').textContent=t?`Zonas con alerta: ${DN[dayD(t.d).getUTCDay()]} ${dayD(t.d).getUTCDate()} · ${FR[t.i].toLowerCase()}`:'Zonas con alerta ahora';
 }
 svg.addEventListener('click',e=>{const p=e.target.closest('[data-z]');if(!p)return;selZone=p.dataset.z;zinfo(selZone);draw()});
 function zinfo(z){
@@ -279,12 +251,12 @@ document.getElementById('zoom').addEventListener('click',e=>{zoom=!zoom;e.curren
 function franjas(){
   const now=Date.now();
   document.getElementById('days').innerHTML=DAYS.map(d=>{
-    const wd=new Date(Date.UTC(2026,11,d)).getUTCDay();
-    return `<div class="day"><h3>${DL[wd]} ${d}</h3><div class="cells">${cells.map((c,k)=>c.d!==d?'':(()=>{
+    const wd=dayD(d).getUTCDay(), dn=dayD(d).getUTCDate();
+    return `<div class="day"><h3>${DL[wd]} ${dn}</h3><div class="cells">${cells.map((c,k)=>c.d!==d?'':(()=>{
       const nd=c.b<=SENT, l=resLevel(c.a,c.b), cur=now>=c.a&&now<c.b, past=c.b<=now;
       const cls='cell'+(nd?' nd':'')+(past&&!nd?' past':'')+(cur?' cur':'')+(sel===k?' sel':'');
       const txt=nd?'sin dato':LV[l].n;
-      return `<button class="${cls}" data-k="${k}" style="${nd?'':'background:'+LV[l].c}" aria-label="${FR[c.i]} del ${DL[wd]} ${d}: ${txt}">${FR[c.i].slice(0,3)}.<small>${txt}</small></button>`})()).join('')}</div></div>`}).join('');
+      return `<button class="${cls}" data-k="${k}" style="${nd?'':'background:'+LV[l].c}" aria-label="${FR[c.i]} del ${DL[wd]} ${dn}: ${txt}">${FR[c.i].slice(0,3)}.<small>${txt}</small></button>`})()).join('')}</div></div>`}).join('');
 }
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;sel=sel===k?null:k;franjas();draw()});
 function status(){
@@ -309,21 +281,21 @@ function status(){
   if(now>last){st.hidden=false;st.innerHTML='Esta copia ya no cubre el momento actual. Consultá la emisión vigente en <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.'}
   else if(age>12){st.hidden=false;st.innerHTML=`Esta copia tiene ${Math.round(age)} horas. El SMN pudo haber emitido una nueva: revisá <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.`}
   else st.hidden=true;
-  document.getElementById('meta').innerHTML=`Emisión del SMN: <b>${esc(dt(SENT))}</b> · copiada del feed oficial el ${esc(dt(READ))}. Los datos no se actualizan solos.`;
-  document.getElementById('vig').textContent='Vigencia para la zona de Resistencia: '+items.filter(i=>i.z==='ZE').map(i=>`${dt(i.a)} a ${dt(i.b-1000)}`).join('; ')+'. Emitida el '+dt(SENT)+'.';
+  document.getElementById('meta').innerHTML=`Emisión del SMN: <b>${esc(dt(SENT))}</b> · leída del feed oficial el ${esc(dt(READ))}. ${AUTO?'La página se actualiza sola después de cada emisión ordinaria del SMN (alrededor de las 6:30 y las 18:30 h).':'Esta copia no se actualiza sola.'}`;
+  document.getElementById('vig').textContent='Vigencia para la zona de Resistencia: '+(items.filter(i=>RESZ.includes(i.z)).map(i=>`${dt(i.a)} a ${dt(i.b-1000)}`).join('; ')||'sin alerta en esta emisión')+'. Emitida el '+dt(SENT)+'.';
 }
 function avisos(){
   const now=Date.now();
   const v=AVISOS.filter(a=>a.b>now);
-  let h=v.length?v.map(a=>`<p><span class="tag" style="background:${LV[a.l].c}">${esc(LV[a.l].n)}</span> <b>${esc(a.t)}</b><br>${esc(a.area)}<br><span class="meta">Emitido ${esc(dt(a.a))}, vence ${esc(dt(a.b))}. No incluye al Chaco.</span></p>`).join(''):'<p>No hay avisos a corto plazo vigentes para el Chaco en la última lectura del feed.</p>';
-  h+=`<p class="meta">En la lectura del feed de las 19:15 h del sábado 12 no había avisos a corto plazo para el Chaco. Más temprano, a las 15:56 h, hubo uno por tormentas para 1° de Mayo, Libertad, San Fernando y Tapenagá, que ya venció. Los avisos a corto plazo duran alrededor de una hora y salen de <a href="https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml">este feed del SMN</a>; esta página no los recibe en vivo.</p>`;
+  let h=v.length?v.map(a=>`<p><span class="tag" style="background:${LV[a.l].c}">${esc(LV[a.l].n)}</span> <b>${esc(a.t)}</b><br>${esc(a.area)}<br><span class="meta">Desde ${esc(dt(a.a))}, vence ${esc(dt(a.b))}. ${a.res?'Incluye al Gran Resistencia.':'No incluye al Gran Resistencia.'}</span></p>`).join(''):'<p>No hay avisos a corto plazo vigentes para la zona del mapa en la última lectura del feed.</p>';
+  h+=`<p class="meta">Última lectura de los avisos: ${esc(dt(READ))}. Duran alrededor de una hora y salen de <a href="https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml">este feed del SMN</a>; esta página los toma solo cuando se actualiza.</p>`;
   document.getElementById('avisos').innerHTML=h;
 }
 function table(){
   const zs=[...new Set(items.map(i=>i.z))];
-  zs.sort((x,y)=>(x==='ZE'?-1:y==='ZE'?1:0));
+  zs.sort((x,y)=>(RESZ.includes(x)?-1:RESZ.includes(y)?1:0));
   document.querySelector('#ztab tbody').innerHTML=zs.map(z=>{const its=items.filter(i=>i.z===z);
-    return `<tr class="${z==='ZE'?'hl':''}"><td>${esc(NAMES[z]||z)}</td><td>${[...new Set(its.map(i=>i.ev+' '+LV[i.l].n.toLowerCase()))].map(esc).join(', ')}</td><td>${its.map(i=>esc(dt(i.a)+' a '+dt(i.b-1000))).join('<br>')}</td></tr>`}).join('');
+    return `<tr class="${RESZ.includes(z)?'hl':''}"><td>${esc(NAMES[z]||z)}</td><td>${[...new Set(its.map(i=>i.ev+' '+LV[i.l].n.toLowerCase()))].map(esc).join(', ')}</td><td>${its.map(i=>esc(dt(i.a)+' a '+dt(i.b-1000))).join('<br>')}</td></tr>`}).join('');
 }
 // CAP import
 const k0=1304.78,rad=x=>x*Math.PI/180,mm=p=>Math.log(Math.tan(Math.PI/4+rad(p)/2));
@@ -367,19 +339,25 @@ function all(){status();franjas();avisos();table();draw()}
 all();
 setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
 // --- botones actualizar y compartir ---
-const SHARE_TXT='⚠️ *ALERTA AMARILLO* por tormentas ⛈️\n'+'📍 Resistencia, Barranqueras, Fontana y Puerto Vilelas\n'+'🕕 Desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h\n'+'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
-if(/github\.io$/.test(location.hostname))document.querySelectorAll('.onlyClaude').forEach(e=>e.remove());
+const SHARE_TXT=E.share;
+if(AUTO)document.querySelectorAll('.onlyClaude,.onlyStatic').forEach(e=>e.remove());
 let imported=false;
 const RECOS_TXT='☔ *Recomendaciones para los días de lluvia*\n'+'🏠 Permanecé en un lugar seguro\n'+'🔌 Desconectá los aparatos eléctricos y bajá los interruptores principales\n'+'🗑️ No saques la basura ni la dejes suelta en la calle\n'+'🕒 Respetá los horarios de recolección de residuos\n'+'🌿 No dejes restos verdes sueltos en la vía pública\n'+'⚡ No toques postes, cajas de luz o cables\n'+'🌳 Alejate de árboles y no los uses como resguardo\n'+'🌊 No circules por calles anegadas\n'+'🚗 Circulá despacio y con las luces bajas encendidas\n\n'+'📞 Defensa Civil (WhatsApp): 362 516 2913 · 362 529 9957\n'+'🤖 ResiBot: 3624 858825\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
-const FLY={alerta:{src:'placa.png?v=6',name:'alerta-smn-resistencia-12-12-1825.png',title:'Alerta Amarillo por tormentas · Gran Resistencia',text:SHARE_TXT,sec:'placa',blob:null},
+const FLY={alerta:{src:'placa.png?v='+E.ver,name:E.fly,title:E.fly_title,text:SHARE_TXT,sec:'placa',blob:null},
   recos:{src:'recomendaciones.png?v=2',name:'recomendaciones-dias-de-lluvia-resistencia.png',title:'Recomendaciones para los días de lluvia',text:RECOS_TXT,sec:'recos',blob:null}};
 if(window.fetch)for(const k in FLY)fetch(FLY[k].src).then(r=>r.ok?r.blob():null).then(b=>{if(b)FLY[k].blob=b}).catch(()=>{});
 function smsg(id,s){const e=document.getElementById(id);if(e)e.textContent=s}
-document.getElementById('upd').addEventListener('click',()=>{all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
+document.getElementById('upd').addEventListener('click',async()=>{
+  if(AUTO&&window.fetch){const ua=document.getElementById('updAuto');ua.hidden=false;ua.textContent='Buscando la última emisión publicada…';
+    try{const r=await fetch('emision.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+      if(j.id&&j.id!==E.id){ua.textContent='Hay una emisión nueva. Cargándola…';location.reload();return}
+      ua.textContent='Ya tenés la última emisión publicada. La página la vuelve a buscar en el SMN todos los días a las 6:45 y a las 18:45 h.';}
+    catch(e){ua.textContent='No pude revisar si hay una emisión nueva. Probá de nuevo en un rato.'}}
+  all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
 document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));
 async function getBlob(k){if(!FLY[k].blob){const r=await fetch(FLY[k].src);if(!r.ok)throw new Error('http');FLY[k].blob=await r.blob()}return FLY[k].blob}
 async function doShare(keys,msg){
-  const note=(imported&&keys.includes('alerta'))?' El flyer de alerta muestra la emisión de las 18:25 h, no los archivos que cargaste.':'';
+  const note=(imported&&keys.includes('alerta'))?' El flyer de alerta muestra la emisión del '+dt(SENT)+', no los archivos que cargaste.':'';
   const files=[];
   try{for(const k of keys)files.push(new File([await getBlob(k)],FLY[k].name,{type:'image/png'}))}
   catch(e){smsg(msg,'No pude cargar la imagen. Mantené apretado el flyer para guardarlo.');return}

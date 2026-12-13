@@ -1,16 +1,19 @@
 import json, math, re, sys, os
 BASE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 D=lambda *a: os.path.join(BASE,*a)
-sys.path.insert(0,D('datos'))
+sys.path.insert(0,D('scripts'))
 from PIL import Image, ImageDraw, ImageFont
-import importlib.util as _u
-_s=_u.spec_from_file_location('em',D('datos','emision_2026-12-12_1825.py')); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m); ITEMS,CROP=_m.ITEMS,_m.CROP
+import emision as EM
+E=EM.cargar(); RS=EM.resumen(E)
+CROP=(-63.3,-55.5,-23.8,-30.2)
+ITEMS=[(i['z'],i['a'],i['b'],i['l']) for i in E['_items'] if i['b']>E['_sent']]
 S=2; W,H=1080*S,1920*S
 WHITE=(255,255,255); INK=(30,30,30); MUT=(95,95,95); GREEN=(0,137,58); GREY=(230,230,230); DGREY=(67,64,65)
 AM=(255,208,52); NA=(255,161,48); RO=(230,60,45); VE=(0,137,58)
-NIV=1  # nivel vigente del SMN para Resistencia (1 amarillo, 2 naranja, 3 rojo)
-NIVN={1:'Amarillo',2:'Naranja',3:'Rojo'}
-HEAD={1:AM,2:NA,3:RO}[NIV]
+NIV=RS['niv']  # nivel máximo del SMN para Resistencia en esta emisión (0 sin alerta)
+NIVN={0:'Sin alerta',1:'Amarillo',2:'Naranja',3:'Rojo'}
+HEAD={0:VE,1:AM,2:NA,3:RO}[NIV]
+HINK=WHITE if NIV in (0,3) else INK
 LV={1:AM,2:NA,3:RO}
 def F(w,s): return ImageFont.truetype(D('assets','fonts',f'Nunito-{w}.ttf'),int(s*S))
 img=Image.new('RGB',(W,H),WHITE); d=ImageDraw.Draw(img)
@@ -31,28 +34,45 @@ d.rectangle((0,0,W,HH*S),fill=HEAD)
 R=150
 d.rectangle((0,(HH-R)*S,R*S,HH*S),fill=WHITE)
 d.pieslice((0,(HH-2*R)*S,2*R*S,HH*S),90,180,fill=HEAD)
-# píldora Atención
-f=F(900,46); t='Atención'; w=tw(t,f)
-RR((P,48,P+w+150,48+82),41,fill=WHITE)
-tri(P+40,48+41,46); T(P+75,48+41,t,f,INK,'lm'); tri(P+75+w+38,48+41,46)
-# ícono de tormenta
-cx,cy=905,105
-for (x,y,r) in [(-55,10,42),(0,-18,52),(55,8,40),(10,25,40),(-20,22,38)]:
-    d.ellipse(((cx+x-r)*S,(cy+y-r)*S,(cx+x+r)*S,(cy+y+r)*S),fill=(120,120,125),outline=INK,width=int(4*S))
-for (x,y,r) in [(-55,10,38),(0,-18,48),(55,8,36),(10,25,36),(-20,22,34)]:
-    d.ellipse(((cx+x-r)*S,(cy+y-r)*S,(cx+x+r)*S,(cy+y+r)*S),fill=(130,130,136))
-bolt=[(cx-10,cy+40),(cx-34,cy+92),(cx-12,cy+92),(cx-26,cy+135),(cx+22,cy+74),(cx+0,cy+74),(cx+14,cy+40)]
-d.polygon([(x*S,y*S) for x,y in bolt],fill=(255,214,0),outline=INK,width=int(4*S))
-for dx in (40,62,-60):
-    d.line(((cx+dx)*S,(cy+60)*S,(cx+dx-12)*S,(cy+92)*S),fill=INK,width=int(5*S))
-T(P,164,'Estamos con',F(600,46),INK)
-T(P,214,'ALERTA '+NIVN[NIV].upper(),F(900,80),INK)
-f1=F(600,34); f2=F(900,34)
-T(P,312,'Emitida por el ',f1,INK); T(P+tw('Emitida por el ',f1),312,'Servicio Meteorológico Nacional',f2,INK)
+if NIV:
+    # píldora Atención
+    f=F(900,46); t='Atención'; w=tw(t,f)
+    RR((P,48,P+w+150,48+82),41,fill=WHITE)
+    tri(P+40,48+41,46); T(P+75,48+41,t,f,INK,'lm'); tri(P+75+w+38,48+41,46)
+    # ícono de tormenta
+    cx,cy=905,105
+    for (x,y,r) in [(-55,10,42),(0,-18,52),(55,8,40),(10,25,40),(-20,22,38)]:
+        d.ellipse(((cx+x-r)*S,(cy+y-r)*S,(cx+x+r)*S,(cy+y+r)*S),fill=(120,120,125),outline=INK,width=int(4*S))
+    for (x,y,r) in [(-55,10,38),(0,-18,48),(55,8,36),(10,25,36),(-20,22,34)]:
+        d.ellipse(((cx+x-r)*S,(cy+y-r)*S,(cx+x+r)*S,(cy+y+r)*S),fill=(130,130,136))
+    bolt=[(cx-10,cy+40),(cx-34,cy+92),(cx-12,cy+92),(cx-26,cy+135),(cx+22,cy+74),(cx+0,cy+74),(cx+14,cy+40)]
+    d.polygon([(x*S,y*S) for x,y in bolt],fill=(255,214,0),outline=INK,width=int(4*S))
+    for dx in (40,62,-60):
+        d.line(((cx+dx)*S,(cy+60)*S,(cx+dx-12)*S,(cy+92)*S),fill=INK,width=int(5*S))
+else:
+    f=F(900,46); t='Información'; w=tw(t,f)
+    RR((P,48,P+w+60,48+82),41,fill=WHITE); T(P+30,48+41,t,f,GREEN,'lm')
+    cx,cy,r=905,140,95
+    d.ellipse(((cx-r)*S,(cy-r)*S,(cx+r)*S,(cy+r)*S),fill=WHITE)
+    d.line([((cx-48)*S,(cy+2)*S),((cx-12)*S,(cy+40)*S),((cx+52)*S,(cy-38)*S)],fill=GREEN,width=int(22*S),joint='curve')
+if NIV:
+    T(P,164,'Estamos con',F(600,46),HINK)
+    T(P,214,'ALERTA '+NIVN[NIV].upper(),F(900,80),HINK)
+    f1=F(600,34); f2=F(900,34)
+    T(P,312,'Emitida por el ',f1,HINK); T(P+tw('Emitida por el ',f1),312,'Servicio Meteorológico Nacional',f2,HINK)
+else:
+    T(P,164,'Resistencia está',F(600,46),HINK)
+    T(P,214,'SIN ALERTA',F(900,80),HINK)
+    f1=F(600,34); f2=F(900,34)
+    T(P,312,'Según el ',f1,HINK); T(P+tw('Según el ',f1),312,'Servicio Meteorológico Nacional',f2,HINK)
 # ---------- vigencia ----------
 vy=398
-T(P,vy,'Desde hoy sábado 12 a las 18:25 h',F(900,44),INK)
-T(P,vy+54,'hasta el lunes 14 a las 18 h',F(900,44),INK)
+if NIV:
+    T(P,vy,EM.cuando(RS['desde'],RS['sent'],'Desde'),F(900,44),INK)
+    T(P,vy+54,EM.cuando(RS['hasta'],RS['sent'],'hasta'),F(900,44),INK)
+else:
+    T(P,vy,'No hay alertas vigentes',F(900,44),INK)
+    T(P,vy+54,EM.pie_txt(E),F(900,44),INK)
 T(P,vy+114,'Resistencia, Barranqueras, Fontana y Puerto Vilelas',F(700,31),GREEN)
 # ---------- mapa ----------
 k=1304.78
@@ -80,9 +100,7 @@ def rings(dd):
 lay=Image.new('RGB',(W,H),(214,228,240)); ld=ImageDraw.Draw(lay)
 for p in g['prov']:
     for r in rings(p['d']): ld.polygon([tp(*q) for q in r],fill=(244,244,240))
-zones={}
-for line in open(D('datos','poligonos_zonas_smn.txt')):
-    kk,pts=line.strip().split('|'); zones[kk]=[pj(*map(float,q.split(','))) for q in pts.split()]
+zones={kk:[pj(la,lo) for la,lo in z['poly']] for kk,z in E['zones'].items()}
 mxl={}
 for z,a,b,l in ITEMS: mxl[z]=max(mxl.get(z,0),l)
 for lvl in (1,2,3):
@@ -93,8 +111,9 @@ for key in ('chaco','ctes'):
         for r in rings(p['d']): ld.line([tp(*q) for q in r+[r[0]]],fill=(150,140,100),width=int(0.8*S))
 for p in g['prov']:
     for r in rings(p['d']): ld.line([tp(*q) for q in r+[r[0]]],fill=DGREY,width=int(2.4*S))
-ze=[tp(*q) for q in zones['ZE']]
-ld.line(ze+[ze[0]],fill=GREEN,width=int(5*S),joint='curve')
+for kk in E['res']:
+    ze=[tp(*q) for q in zones[kk]]
+    ld.line(ze+[ze[0]],fill=GREEN,width=int(5*S),joint='curve')
 def lab(t,lat,lon,f,c=(110,100,60)):
     x,y=tp(*pj(lat,lon)); ld.text((x,y),t,font=f,fill=c,anchor='mm')
 fl=F(800,24)
@@ -112,9 +131,28 @@ img.paste(lay,(0,0),mask); d=ImageDraw.Draw(img)
 RR((mx,my,mx+mw,my+mh),28,outline=(200,200,200),width=int(2*S))
 # chips
 f=F(800,23); cy=my+14
-t='Nivel máximo hasta el lunes'; RR((mx+14,cy,mx+14+tw(t,f)+28,cy+38),12,fill=WHITE); T(mx+28,cy+19,t,f,INK,'lm')
+if ITEMS:
+    t='Nivel máximo de esta emisión'
+else: t='Sin zonas con alerta en el NEA'
+RR((mx+14,cy,mx+14+tw(t,f)+28,cy+38),12,fill=WHITE); T(mx+28,cy+19,t,f,INK,'lm')
+def periodo(l):
+    its=[i for i in ITEMS if i[3]==l]
+    sp=set((i[1],i[2]) for i in its)
+    if len(sp)!=1: return ''
+    a,b=sp.pop(); b=b-EM.timedelta(seconds=1)
+    if EM.art(a).date()==EM.art(b).date():
+        return f': {EM.dia(a)} de {EM.hora(a)[:-2]} a {EM.hora(b+EM.timedelta(seconds=1))}'
+    return f': {EM.dia(a)} {EM.hora(a)} a {EM.dia(b)} {EM.hora(b+EM.timedelta(seconds=1))}'
+chips=[]
+for l in (1,2,3):
+    if any(i[3]==l for i in ITEMS): chips.append([NIVN[l],periodo(l) if l>1 else '',LV[l],1])
+if E['res']: chips.append(['Zona de Resistencia','',GREEN,0])
+tot=lambda: sum(tw(a+b,f)+70 for a,b,_,_ in chips)
+for ch in chips:
+    if tot()>mw-28: ch[1]=''
 lx=mx+14; ly=my+mh-52
-for name,c,box in (('Amarillo',AM,1),('Naranja: domingo de 6 a 12 h',NA,1),('Zona de Resistencia',GREEN,0)):
+for name,per,c,box in chips:
+    name=name+per
     w=tw(name,f)+62
     RR((lx,ly,lx+w,ly+38),12,fill=WHITE)
     if box: RR((lx+12,ly+9,lx+32,ly+29),5,fill=c)
@@ -123,7 +161,7 @@ for name,c,box in (('Amarillo',AM,1),('Naranja: domingo de 6 a 12 h',NA,1),('Zon
 # ---------- franjas ----------
 fy=1122
 T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
-days=[('Sábado 12',['p','p','p',1]),('Domingo 13',[1,1,1,1]),('Lunes 14',[1,1,1,0])]
+days=[(EM.dia(d0).capitalize()+' '+str(EM.art(d0).day),cl) for d0,cl in RS['dias']]
 names=['Mad.','Mañ.','Tarde','Noche']
 gw=(1080-2*P-2*18)/3; cw=(gw-3*6)/4
 for i,(dn,cells) in enumerate(days):
@@ -131,21 +169,49 @@ for i,(dn,cells) in enumerate(days):
     T(x,fy+54,dn,F(800,30),INK)
     for j,c in enumerate(cells):
         cx0=x+j*(cw+6); y=fy+98
-        col={'p':(225,225,225),1:AM,2:NA,0:VE}[c]
+        col={'p':(225,225,225),1:AM,2:NA,3:RO,0:VE}[c]
         RR((cx0,y,cx0+cw,y+96),14,fill=col)
-        tc=WHITE if c==0 else (120,120,120) if c=='p' else INK
+        tc=WHITE if c in (0,3) else (120,120,120) if c=='p' else INK
         T(cx0+cw/2,y+32,names[j],F(800,23),tc,'mm')
         T(cx0+cw/2,y+66,{'p':'pasó',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}[c],F(700,16),tc,'mm')
 for i in (1,2):
     lx=P+i*(gw+18)-9
     d.line(((lx*S,(fy+50)*S),(lx*S,(fy+194)*S)),fill=(150,150,150),width=int(2*S))
 T(P,fy+206,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,22),MUT)
-# ---------- qué se espera ----------
-ey=1374
-T(P,ey,'Se esperan tormentas de variada',F(900,38),INK)
-T(P,ey+44,'intensidad, algunas fuertes.',F(900,38),INK)
-body=['Podrían estar acompañadas por abundantes lluvias en cortos','períodos (de 30 a 70 mm, puntualmente más), granizo, ráfagas','que pueden superar los 70 km/h y actividad eléctrica frecuente.']
-for i,l in enumerate(body): T(P,ey+96+i*33,l,F(600,25.5),INK)
+# ---------- qué se espera (texto oficial del SMN) ----------
+import re as _re
+def wrap(t,f,mw):
+    out=[];cur=''
+    for wd in t.split():
+        if cur and tw(cur+' '+wd,f)>mw: out.append(cur); cur=wd
+        else: cur=(cur+' '+wd).strip()
+    if cur: out.append(cur)
+    return out
+desc=E.get('desc','').strip()
+if NIV and desc:
+    sen=_re.split(r'(?<=\.)\s+',desc,maxsplit=1)
+    tit=_re.sub(r'^(El|La|Las|Los) (área|zona|zonas|áreas) (será|serán|estará|estarán) afectad[ao]s? por ','Se esperan ',sen[0])
+    tit=tit[0].upper()+tit[1:]
+    body=sen[1] if len(sen)>1 else ''
+    body=_re.sub(r'^Estas? (podrían|podría)\b','Podrían',body)
+elif NIV:
+    tit='Seguí las indicaciones oficiales.'; body='El SMN no publicó un texto descriptivo para esta zona.'
+else:
+    tit='No hay alertas para Resistencia en esta emisión.'
+    body='Igual conviene mantenerse informado: el SMN actualiza sus alertas alrededor de las 6:30 y las 18:30 h, y emite avisos a corto plazo cuando hace falta.'
+ey=1366; bottom=1578
+for ft,lt,fb,lb in ((38,44,25.5,32),(36,42,24,30),(34,40,23,28),(32,38,21,26),(30,35,19,24)):
+    tl=wrap(tit,F(900,ft),1080-2*P); bl=wrap(body,F(600,fb),1080-2*P)
+    if len(tl)==2:  # repartir el título en dos líneas parejas
+        ws=tit.split(); best=None
+        for k in range(1,len(ws)):
+            a_,b_=' '.join(ws[:k]),' '.join(ws[k:])
+            wa,wb=tw(a_,F(900,ft)),tw(b_,F(900,ft))
+            if max(wa,wb)<=1080-2*P and (best is None or max(wa,wb)<best[0]): best=(max(wa,wb),[a_,b_])
+        if best: tl=best[1]
+    if len(tl)*lt+8+len(bl)*lb<=bottom-ey: break
+for i,l in enumerate(tl): T(P,ey+i*lt,l,F(900,ft),INK)
+for i,l in enumerate(bl): T(P,ey+len(tl)*lt+8+i*lb,l,F(600,fb),INK)
 # ---------- teléfonos ----------
 cy=1592
 d.rounded_rectangle(((P-8)*S,cy*S,(1080-P+8)*S,(1920+40)*S),radius=36*S,outline=GREEN,width=int(3*S))
@@ -182,6 +248,6 @@ d.line((lx2*S,(fy2+30)*S,lx2*S,(fy2+90)*S),fill=(160,160,160),width=int(2*S))
 T(lx2+18,fy2+38,'Subsecretaría de',F(700,22),DGREY)
 T(lx2+18,fy2+62,'Asuntos Hídricos',F(900,24),GREEN)
 T(1080-P,fy2+46,'Fuente: Servicio Meteorológico Nacional',F(800,21),DGREY,'ra')
-T(1080-P,fy2+74,'Emisión del sábado 12/12 a las 18:25 h',F(600,21),DGREY,'ra')
+T(1080-P,fy2+74,EM.pie_txt(E),F(600,21),DGREY,'ra')
 out=img.resize((1080,1920),Image.LANCZOS); out.save(sys.argv[1] if len(sys.argv)>1 else D('flyer','flyer.png'),optimize=True)
 print('ok')

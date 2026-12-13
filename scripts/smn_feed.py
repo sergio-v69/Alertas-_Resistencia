@@ -1,0 +1,198 @@
+"""Lee el feed oficial CAP del SMN y guarda la emisión vigente en datos/emision.json.
+
+Uso: python scripts/smn_feed.py [--force]
+
+- Solo usa los feeds oficiales del SMN (ssl.smn.gob.ar). Nunca inventa datos.
+- Si el feed no se puede leer o no parece el del SMN, sale con código 1 y no toca nada.
+- Si la emisión es la misma que ya está guardada, no cambia el archivo (changed=false).
+- Escribe changed=true/false en $GITHUB_OUTPUT cuando corre en GitHub Actions.
+"""
+import json, os, re, sys, html, hashlib, time, urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import emision as EM
+
+FEED = 'https://ssl.smn.gob.ar/CAP/AR.php'
+FEED_ACP = 'https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml'
+HOST_OK = ('https://ssl.smn.gob.ar/',)
+UA = {'User-Agent': 'alertas-smn-resistencia (GitHub Actions)'}
+SEV = {'Moderate': 1, 'Severe': 2, 'Extreme': 3}
+BOX = (-64.9, -53.4, -31.0, -22.6)  # lon0, lon1, lat0, lat1: zona del mapa (NEA)
+UTC = timezone.utc
+RES_PT = EM.AMGR
+
+def get(url, tries=3):
+    if not url.startswith(HOST_OK):
+        raise ValueError('URL fuera del SMN: ' + url)
+    err = None
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return r.read()
+        except Exception as e:
+            err = e; time.sleep(3 * (k + 1))
+    raise err
+
+def txt(el, tag):
+    x = el.find('{*}' + tag) if el is not None else None
+    if x is None: x = el.find(tag) if el is not None else None
+    return (x.text or '').strip() if x is not None else ''
+
+def rss_items(raw):
+    root = ET.fromstring(raw)
+    ch = root.find('channel')
+    if ch is None: raise ValueError('No es un RSS')
+    title = (txt(ch, 'title') + ' ' + txt(ch, 'description') + ' ' + txt(ch, 'copyright')).lower()
+    if 'meteorol' not in title and 'smn' not in title:
+        raise ValueError('El RSS no parece del SMN')
+    return [txt(i, 'link') for i in ch.findall('item') if txt(i, 'link')]
+
+def stamp(url):
+    m = re.search(r'CAP_(\d{14})', url)
+    return datetime.strptime(m.group(1), '%Y%m%d%H%M%S').replace(tzinfo=UTC) if m else None
+
+def pip(lat, lon, poly):
+    c = False; n = len(poly)
+    for i in range(n):
+        (a, b), (e, f) = poly[i], poly[i - 1]
+        if (a > lat) != (e > lat) and lon < (f - b) * (lat - a) / (e - a) + b: c = not c
+    return c
+
+def in_box(poly):
+    lats = [p[0] for p in poly]; lons = [p[1] for p in poly]
+    return max(lons) > BOX[0] and min(lons) < BOX[1] and max(lats) > BOX[2] and min(lats) < BOX[3]
+
+def parse_cap(raw):
+    root = ET.fromstring(raw)
+    out = {'sent': txt(root, 'sent'), 'msgType': txt(root, 'msgType'), 'infos': []}
+    for info in root.findall('{*}info'):
+        I = {k: txt(info, k) for k in ('event', 'severity', 'onset', 'effective', 'expires', 'headline', 'description')}
+        I['areas'] = []
+        for area in info.findall('{*}area'):
+            for pg in area.findall('{*}polygon'):
+                pts = []
+                for q in (pg.text or '').split():
+                    try:
+                        la, lo = map(float, q.split(','))
+                        pts.append((la, lo))
+                    except ValueError:
+                        pass
+                if len(pts) >= 3: I['areas'].append((txt(area, 'areaDesc'), pts))
+        out['infos'].append(I)
+    return out
+
+def make_clock(caps, now):
+    """Decide cómo leer las horas. El SMN escribe '-03:00' pero el reloj es UTC.
+    Si con la marca -03:00 la emisión quedaría en el futuro, se toma el reloj como UTC."""
+    sents = [c['sent'] for c in caps if c['sent']]
+    def with_off(s): return datetime.fromisoformat(s).astimezone(UTC)
+    def as_utc(s): return datetime.fromisoformat(s[:19]).replace(tzinfo=UTC)
+    if sents and max(with_off(s) for s in sents) > now + timedelta(minutes=20):
+        return as_utc, True
+    return with_off, False
+
+def leer(now=None, fetch=get):
+    now = now or datetime.now(UTC)
+    links = rss_items(fetch(FEED))
+    st = [(stamp(u), u) for u in links]
+    st = [x for x in st if x[0]]
+    if not st:
+        return None  # feed válido pero sin alertas
+    top = max(t for t, _ in st)
+    emi = [u for t, u in st if t >= top - timedelta(minutes=60)]
+    with ThreadPoolExecutor(8) as ex:
+        raws = list(ex.map(fetch, emi))
+    caps = [parse_cap(r) for r in raws]
+    clock, utc_clock = make_clock(caps, now)
+    sent = max(clock(c['sent']) for c in caps if c['sent'])
+    zones = {}; zkey = {}; items = []; descs = {}
+    for c in caps:
+        if c['msgType'] == 'Cancel': continue
+        for I in c['infos']:
+            lv = SEV.get(I['severity'], 0)
+            on = I['onset'] or I['effective']
+            if not lv or not on or not I['expires']: continue
+            a, b = clock(on), clock(I['expires'])
+            if b <= sent: continue
+            for desc, pts in I['areas']:
+                if not in_box(pts): continue
+                h = hashlib.md5(' '.join(f'{la:.3f},{lo:.3f}' for la, lo in pts).encode()).hexdigest()
+                if h not in zkey:
+                    zkey[h] = None; zones[h] = {'poly': [[la, lo] for la, lo in pts], 'area': desc}
+                items.append([h, EM.Z(a), EM.Z(b - timedelta(seconds=1) if b.second == 0 else b), lv, I['event'] or 'Alerta'])
+                if any(pip(la, lo, pts) for la, lo in RES_PT):
+                    d = html.unescape(I['description'])
+                    d = re.sub(r'<[^>]+>', ' ', d); d = re.sub(r'\s+', ' ', d).strip()
+                    descs[(lv, I['event'])] = d
+    # claves legibles: la de Resistencia primero
+    res = [h for h in zones if any(pip(la, lo, [tuple(p) for p in zones[h]['poly']]) for la, lo in RES_PT)]
+    order = res + sorted(h for h in zones if h not in res)
+    ren = {h: f'Z{i+1:02d}' for i, h in enumerate(order)}
+    E = {'id': top.strftime('CAP_%Y%m%d%H%M%S'), 'sent': EM.Z(sent), 'read': EM.Z(now),
+         'clock_utc': utc_clock,
+         'zones': {ren[h]: zones[h] for h in order},
+         'res': [ren[h] for h in res],
+         'items': sorted(([ren[i[0]]] + i[1:] for i in items), key=lambda r: (r[0], r[1])),
+         'desc': descs[max(descs)] if descs else '',
+         'avisos': leer_avisos(fetch, clock, now)}
+    return E
+
+def leer_avisos(fetch, clock, now):
+    try:
+        links = rss_items(fetch(FEED_ACP))
+    except Exception:
+        return []
+    out = []
+    for u in links[:40]:
+        try:
+            c = parse_cap(fetch(u))
+        except Exception:
+            continue
+        for I in c['infos']:
+            on = I['onset'] or I['effective']
+            if not on or not I['expires']: continue
+            a, b = clock(on), clock(I['expires'])
+            if b <= now: continue
+            for desc, pts in I['areas']:
+                if not in_box(pts): continue
+                out.append({'t': I['headline'] or I['event'] or 'Aviso a corto plazo', 'area': desc[:160],
+                            'a': EM.Z(a), 'b': EM.Z(b), 'l': SEV.get(I['severity'], 1) or 1,
+                            'res': any(pip(la, lo, pts) for la, lo in RES_PT),
+                            'poly': [[la, lo] for la, lo in pts]})
+    return out
+
+def sin_alertas(now):
+    return {'id': 'SIN_ALERTAS_' + now.strftime('%Y%m%d%H'), 'sent': EM.Z(now), 'read': EM.Z(now),
+            'clock_utc': True, 'zones': {}, 'res': [], 'items': [], 'desc': '', 'avisos': [], 'sin_alertas': True}
+
+def salida(k, v):
+    p = os.environ.get('GITHUB_OUTPUT')
+    if p:
+        with open(p, 'a') as f: f.write(f'{k}={v}\n')
+    print(f'{k}={v}')
+
+def main():
+    force = '--force' in sys.argv
+    now = datetime.now(UTC)
+    try:
+        E = leer(now)
+    except Exception as e:
+        print('No se pudo leer el feed del SMN:', repr(e), file=sys.stderr)
+        salida('changed', 'false'); sys.exit(1)
+    if E is None:
+        E = sin_alertas(now)
+    old = None
+    if os.path.exists(EM.RUTA):
+        old = json.load(open(EM.RUTA, encoding='utf-8'))
+    same = old and old.get('id') == E['id'] or (old and E.get('sin_alertas') and old.get('sin_alertas'))
+    if same and not force:
+        print('Sin cambios: la emisión', old.get('id'), 'ya está publicada.')
+        salida('changed', 'false'); return
+    json.dump(E, open(EM.RUTA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('Nueva emisión', E['id'], 'enviada', E['sent'], '·', len(E['items']), 'tramos,', len(E['zones']), 'zonas, Resistencia:', E['res'])
+    salida('changed', 'true')
+
+if __name__ == '__main__':
+    main()

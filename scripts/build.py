@@ -1,5 +1,7 @@
 import json, re, math
-import os
+import os, sys, html as H
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__))))
+import emision as EM
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 W=os.path.join(B,'datos')+os.sep
 g=json.load(open(W+'geo_provincias_departamentos.json'))
@@ -62,10 +64,10 @@ for key,lst in (('chaco',g['chaco']),('ctes',g['ctes'])):
         rs=rings(p['d']); deps[(key,p['n'])]=rs
         out.append({'n':p['n'],'d':path(rs,0.08)})
     deps[key]=out
+E=EM.cargar()
 zones={}
-for line in open(W+'poligonos_zonas_smn.txt'):
-    key,pts=line.strip().split('|')
-    ll=[tuple(map(float,q.split(','))) for q in pts.split()]
+for key,zz in E['zones'].items():
+    ll=[tuple(q) for q in zz['poly']]
     P=[proj(a,b) for a,b in ll]
     inc=[]
     for kk,nm in [(('chaco',x['n']),'Chaco') for x in g['chaco']]+[(('ctes',x['n']),'Corrientes') for x in g['ctes']]:
@@ -87,14 +89,65 @@ pts={n:[round(v-o,1) for v,o in zip(proj(a,b),(x0,y0))] for n,(a,b) in {
  'Corrientes':(-27.4692,-58.8306),'Formosa':(-26.1849,-58.1731),'Pcia. R. Sáenz Peña':(-26.785,-60.439),'Reconquista':(-29.15,-59.65),'Goya':(-29.14,-59.26)}.items()}
 labs={n:[round(v-o,1) for v,o in zip(proj(a,b),(x0,y0))] for n,(a,b) in {
  'CHACO':(-25.9,-61.2),'FORMOSA':(-24.6,-60.2),'CORRIENTES':(-28.9,-57.6),'SANTA FE':(-30.3,-61.0),'SGO. DEL ESTERO':(-27.4,-63.7),'MISIONES':(-26.9,-54.6),'PARAGUAY':(-24.9,-57.2),'BRASIL':(-29.6,-55.3),'SALTA':(-23.3,-63.9)}.items()}
-ap=[proj(-30.43,-58.33),proj(-30.42,-57.82),proj(-30.91,-57.79),proj(-30.67,-58.53)]
-aviso='M'+'L'.join(f'{(a-x0):.1f} {(b-y0):.1f}' for a,b in ap)+'Z'
-G={'vb':[round(x1-x0,1),round(y1-y0,1)],'prov':prov,'chaco':deps['chaco'],'ctes':deps['ctes'],'zones':zones,'pts':pts,'labs':labs,'aviso':aviso}
+G={'vb':[round(x1-x0,1),round(y1-y0,1)],'prov':prov,'chaco':deps['chaco'],'ctes':deps['ctes'],'zones':zones,'pts':pts,'labs':labs,'x0':round(x0,2),'y0':round(y0,2)}
 json.dump(G,open(W+'geomin.json','w'),ensure_ascii=False,separators=(',',':'))
+# ---------- nombres de zonas y textos de la emisión ----------
+def y_(l): return l[0] if len(l)==1 else ', '.join(l[:-1])+' y '+l[-1]
+def nombre(k):
+    z=zones[k]
+    if k in E['res']: return (' y '.join(z['prov']) or 'Chaco')+': zona de Resistencia y Gran Resistencia'
+    grp={}
+    for d in z['deps']:
+        n,pv=d.rsplit(' (',1); grp.setdefault(pv.rstrip(')'),[]).append(n)
+    if grp:
+        return ' · '.join(f"{pv}: {y_(ds) if len(ds)<=3 else ', '.join(ds[:3])+' y otros'}" for pv,ds in grp.items())
+    return ' y '.join(z['prov']) or 'Zona del SMN'
+def tagzona():
+    if not E['res']: return 'zona de Resistencia'
+    deps=[d.rsplit(' (',1)[0] for d in zones[E['res'][0]]['deps']]
+    return 'zona que incluye '+y_(deps) if deps else 'zona de Resistencia'
+R=EM.resumen(E); NIVN=EM.NIVN; niv=R['niv']
+evs=EM.eventos_txt(R['events']) if niv else ''
+EMO={'tormenta':'⛈️','lluvia':'🌧️','viento':'💨','calor':'🌡️','frío':'🥶','nieve':'❄️','niebla':'🌫️','zonda':'💨'}
+emo=next((v for k,v in EMO.items() if k in evs),'⚠️')
+LOC='Resistencia, Barranqueras, Fontana y Puerto Vilelas'
+FIRMA='🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*'
+if niv:
+    desde=EM.cuando(R['desde'],R['sent'],'Desde').replace('Desde hoy ','Desde el ').replace('Desde mañana ','Desde el ')
+    hasta=EM.cuando(R['hasta'],R['sent'],'hasta').replace('hasta hoy ','hasta el ').replace('hasta mañana ','hasta el ')
+    share=(f'⚠️ *ALERTA {NIVN[niv].upper()}* por {evs} {emo}\n📍 {LOC}\n🕕 {desde} {hasta}\n'
+           f'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n{FIRMA}')
+    alt=f'Placa de la Municipalidad de Resistencia: Alerta {NIVN[niv]} por {evs} para {LOC}, {desde.lower()} {hasta}'
+    fly_title=f'Alerta {NIVN[niv]} por {evs} · Gran Resistencia'
+    cvar={1:'am',2:'na',3:'ro'}[niv]
+    res_ev=sorted(R['events'])
+    tag=(f'<span class="tag" style="background:var(--{cvar})">{NIVN[niv]}</span> <b>{H.escape(R["events"][0])}</b> · '
+         +H.escape(tagzona()))
+    desc=H.escape(E.get('desc') or 'El SMN no publicó un texto descriptivo para esta zona.')
+else:
+    share=(f'✅ *Sin alerta* del SMN para Resistencia\n📍 {LOC}\n🕕 {EM.pie_txt(E)}\n'
+           f'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n{FIRMA}')
+    alt=f'Placa de la Municipalidad de Resistencia: sin alerta del SMN para {LOC}, {EM.pie_txt(E).lower()}'
+    fly_title='Sin alerta del SMN · Gran Resistencia'
+    tag='<span class="tag" style="background:var(--ve);color:#fff">Sin alerta</span> La emisión vigente del SMN no tiene alertas para la zona de Resistencia.'
+    desc='Sin texto de alerta para la zona de Resistencia en esta emisión.'
+a0=EM.art(E['_sent'])
+avisos=[]
+for v in E.get('avisos',[]):
+    P_=[proj(la,lo) for la,lo in v['poly']]
+    avisos.append({'t':v['t'],'area':v['area'],'a':v['a'],'b':v['b'],'l':v['l'],'res':v['res'],
+                   'd':'M'+'L'.join(f'{(a-x0):.1f} {(b-y0):.1f}' for a,b in P_)+'Z'})
+JS={'id':E['id'],'sent':E['sent'],'read':E['read'],'res':E['res'],'items':E['items'],
+    'names':{k:nombre(k) for k in zones},'avisos':avisos,'share':share,'ver':E['id'][-14:],
+    'fly':f'alerta-smn-resistencia-{a0:%d-%m-%H%M}.png','fly_title':fly_title}
 tpl=open(os.path.join(B,'scripts','tpl.html'),encoding='utf-8').read()
-open(os.path.join(B,'app','index.html'),'w',encoding='utf-8').write(tpl.replace('__GEO__',json.dumps(G,ensure_ascii=False,separators=(',',':'))))
-for kk,z in zones.items(): print(kk,z['prov'],z['deps'][:12])
-print(len(json.dumps(G)),G['vb'])
+J=lambda o: json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+out=(tpl.replace('__GEO__',J(G)).replace('__EMISION__',J(JS)).replace('__TAGLINE__',tag).replace('__DESC__',desc)
+     .replace('__EMI_TXT__',H.escape(EM.emision_txt(E))).replace('__VER__',JS['ver']).replace('__PLACA_ALT__',H.escape(alt,quote=True)))
+assert '__' not in re.sub(r'__proto__','',out.split('<script>')[0]) and '__EMISION__' not in out
+open(os.path.join(B,'app','index.html'),'w',encoding='utf-8').write(out)
+pass
+print(len(json.dumps(G)),G['vb'],'emisión',E['id'],'nivel',niv)
 
 # --- versión instalable para GitHub Pages (carpeta docs/) ---
 import shutil
@@ -115,4 +168,6 @@ D=os.path.join(B,'docs'); os.makedirs(D,exist_ok=True)
 open(os.path.join(D,'index.html'),'w',encoding='utf-8').write(docs)
 shutil.copy(os.path.join(B,'app','placa.png'),os.path.join(D,'placa.png'))
 shutil.copy(os.path.join(B,'app','recomendaciones.png'),os.path.join(D,'recomendaciones.png'))
+emi={k:E[k] for k in ('id','sent','read')}
+json.dump(emi,open(os.path.join(D,'emision.json'),'w'),ensure_ascii=False)
 print('docs/index.html', len(docs))
