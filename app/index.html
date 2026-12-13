@@ -183,7 +183,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <h2 style="color:var(--ink)">Sobre estos datos</h2>
 <p>Todos los datos de alerta salen del feed oficial CAP del SMN (<a href="https://ssl.smn.gob.ar/CAP/AR.php">ssl.smn.gob.ar/CAP/AR.php</a>) y de su feed de avisos a corto plazo. Los niveles siguen la severidad del CAP: moderada es amarillo, severa es naranja y extrema es rojo. La página calcula con el reloj de tu dispositivo cuál es la franja actual.</p>
 <p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero se comportan como hora UTC (los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h de la app del SMN). Por eso se les restan 3 horas. Si al cargar un archivo a mano las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.</p>
-<p><b>Actualización automática.</b> En la versión instalable (GitHub Pages), una tarea programada lee el feed oficial todos los días a las 6:45 y a las 18:45 h, con un segundo intento a las 7:30 y a las 19:30 h, y vuelve a publicar la app y el flyer de alerta. Si el SMN no emitió nada nuevo o el feed no se pudo leer, queda la última emisión válida con su hora. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
+<p><b>Actualización automática.</b> En la versión instalable (GitHub Pages), una tarea programada lee el feed oficial todos los días desde las 6:47 h hasta las 9:47 h y desde las 18:47 h hasta las 21:47 h, cada media hora u hora, y vuelve a publicar la app y el flyer de alerta. Si el SMN no emitió nada nuevo o el feed no se pudo leer, queda la última emisión válida con su hora. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
 </section>
 <footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.</footer>
 </main>
@@ -351,7 +351,7 @@ document.getElementById('upd').addEventListener('click',async()=>{
   if(AUTO&&window.fetch){const ua=document.getElementById('updAuto');ua.hidden=false;ua.textContent='Buscando la última emisión publicada…';
     try{const r=await fetch('emision.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
       if(j.id&&j.id!==E.id){ua.textContent='Hay una emisión nueva. Cargándola…';location.reload();return}
-      ua.textContent='Ya tenés la última emisión publicada. La página la vuelve a buscar en el SMN todos los días a las 6:45 y a las 18:45 h.';}
+      ua.textContent='Ya tenés la última emisión publicada. La página la vuelve a buscar en el SMN todos los días después de las 6:30 y de las 18:30 h.';}
     catch(e){ua.textContent='No pude revisar si hay una emisión nueva. Probá de nuevo en un rato.'}}
   all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
 document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));

@@ -1,15 +1,22 @@
 name: Actualizar alertas del SMN
 
-# Horarios en UTC. Argentina es UTC-3:
-#   09:45 y 10:30 UTC = 6:45 y 7:30 h  (después de la emisión de las 6 a 6:30 h)
-#   21:45 y 22:30 UTC = 18:45 y 19:30 h (después de la emisión de las 18 a 18:30 h)
-# El segundo horario de cada turno es un reintento: si la emisión ya se publicó, no cambia nada.
+# Horarios en UTC. Argentina es UTC-3.
+# Turno mañana: 6:47, 7:17, 7:47, 8:47 y 9:47 h (la emisión suele salir entre las 6 y las 6:30 h, a veces más tarde).
+# Turno tarde: 18:47, 19:17, 19:47, 20:47 y 21:47 h.
+# Minutos fuera de la hora en punto, porque GitHub demora o saltea más las tareas de esa hora.
+# Si la emisión ya está publicada, la corrida termina sin cambiar nada.
 on:
   schedule:
-    - cron: '45 9 * * *'
-    - cron: '30 10 * * *'
-    - cron: '45 21 * * *'
-    - cron: '30 22 * * *'
+    - cron: '47 9 * * *'
+    - cron: '17 10 * * *'
+    - cron: '47 10 * * *'
+    - cron: '47 11 * * *'
+    - cron: '47 12 * * *'
+    - cron: '47 21 * * *'
+    - cron: '17 22 * * *'
+    - cron: '47 22 * * *'
+    - cron: '47 23 * * *'
+    - cron: '47 0 * * *'
   workflow_dispatch:
     inputs:
       forzar:

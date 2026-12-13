@@ -33,7 +33,7 @@ Los datos de alerta son los de la última emisión cargada en el repositorio, no
 
 ## Actualización automática
 
-La tarea `.github/workflows/actualizar-smn.yml` corre todos los días a las 6:45 y a las 18:45 h (hora argentina), con un reintento a las 7:30 y a las 19:30 h, después de las emisiones ordinarias del SMN. Lee el feed oficial, y si hay una emisión nueva rehace `datos/emision.json`, la app y el flyer de alerta y los publica en GitHub Pages.
+La tarea `.github/workflows/actualizar-smn.yml` corre todos los días a las 6:47, 7:17, 7:47, 8:47 y 9:47 h y a las 18:47, 19:17, 19:47, 20:47 y 21:47 h (hora argentina), después de las emisiones ordinarias del SMN, que a veces salen más tarde de lo habitual. GitHub no garantiza el minuto exacto y puede saltear alguna corrida, por eso hay varias. Lee el feed oficial, y si hay una emisión nueva rehace `datos/emision.json`, la app y el flyer de alerta y los publica en GitHub Pages.
 
 - Si el feed no se puede leer, la tarea falla y no publica nada: queda la última emisión válida con su hora.
 - Si la emisión es la misma que ya está publicada, no cambia nada.
