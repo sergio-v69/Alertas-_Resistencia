@@ -84,14 +84,31 @@ def parse_cap(raw):
     return out
 
 def make_clock(caps, now):
-    """Decide cómo leer las horas. El SMN escribe '-03:00' pero el reloj es UTC.
-    Si con la marca -03:00 la emisión quedaría en el futuro, se toma el reloj como UTC."""
-    sents = [c['sent'] for c in caps if c['sent']]
+    """Decide cómo leer las horas del CAP.
+
+    El SMN escribe '-03:00', pero hasta ahora su reloj es UTC: los cortes de las
+    franjas caen a las 21, 03, 09 y 15 h del reloj, que son las 18, 0, 6 y 12 h de
+    Argentina. Se mira dónde caen los cortes (onset/expires redondeados a la hora):
+    si caen en horas 3, 9, 15 o 21, el reloj es UTC; si caen en 0, 6, 12 o 18, la
+    marca -03:00 es correcta. Si no hay cortes que mirar, se asume UTC, que es lo
+    observado.
+    """
+    utc = art = 0
+    for c in caps:
+        for I in c['infos']:
+            for k in ('onset', 'expires'):
+                v = I.get(k) or ''
+                if len(v) < 19: continue
+                t = datetime.fromisoformat(v[:19])
+                if t.second == 59: t += timedelta(seconds=1)
+                if t.minute or t.second: continue
+                if t.hour % 6 == 3: utc += 1
+                elif t.hour % 6 == 0: art += 1
     def with_off(s): return datetime.fromisoformat(s).astimezone(UTC)
     def as_utc(s): return datetime.fromisoformat(s[:19]).replace(tzinfo=UTC)
-    if sents and max(with_off(s) for s in sents) > now + timedelta(minutes=20):
-        return as_utc, True
-    return with_off, False
+    if art > utc:
+        return with_off, False
+    return as_utc, True
 
 def leer(now=None, fetch=get):
     now = now or datetime.now(UTC)
@@ -126,6 +143,13 @@ def leer(now=None, fetch=get):
                     d = html.unescape(I['description'])
                     d = re.sub(r'<[^>]+>', ' ', d); d = re.sub(r'\s+', ' ', d).strip()
                     descs[(lv, I['event'])] = d
+    items.sort(key=lambda r: (r[0], r[3], r[4], r[2], r[1]))
+    dd = []
+    for r in items:
+        if dd and dd[-1][0] == r[0] and dd[-1][2:] == r[2:] and abs((EM.P(r[1]) - EM.P(dd[-1][1])).total_seconds()) < 300:
+            continue
+        dd.append(r)
+    items = dd
     # claves legibles: la de Resistencia primero
     res = [h for h in zones if any(pip(la, lo, [tuple(p) for p in zones[h]['poly']]) for la, lo in RES_PT)]
     order = res + sorted(h for h in zones if h not in res)
