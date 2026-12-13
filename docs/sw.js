@@ -1,6 +1,6 @@
 // Primero la red (para ver siempre la última versión publicada); si no hay conexión, la copia guardada.
-const CACHE = 'alertas-smn-v2';
-const FILES = ['./', './index.html', './placa.png', './manifest.webmanifest',
+const CACHE = 'alertas-smn-v3';
+const FILES = ['./', './index.html', './placa.png', './recomendaciones.png', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

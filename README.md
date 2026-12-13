@@ -9,7 +9,7 @@ App web y flyer vertical (9:16) de la Subsecretaría de Asuntos Hídricos de la 
 - Muestra la barra de franjas horarias (madrugada, mañana, tarde y noche) de los próximos días, calculada con el reloj del dispositivo.
 - Incluye el texto oficial de la alerta, la tabla de zonas del NEA y los avisos a corto plazo.
 - Permite cargar un archivo CAP (XML) del SMN para sumar una emisión nueva al mapa y a las franjas. Se procesa en el navegador y no se envía a ningún lado.
-- Tiene un botón para compartir el flyer (menú de compartir del teléfono, con descarga de respaldo).
+- Tiene botones para compartir el flyer de alerta, el flyer de recomendaciones para los días de lluvia, o los dos juntos (menú de compartir del teléfono, con descarga de respaldo).
 
 ## Instalar en el teléfono
 
@@ -26,10 +26,10 @@ Los datos de alerta son los de la última emisión cargada en el repositorio, no
 |---|---|
 | `docs/` | Versión instalable que publica GitHub Pages: `index.html`, `placa.png`, `manifest.webmanifest`, `sw.js` (uso sin conexión) e íconos. La arma `build.py` |
 | `app/` | `index.html` (la app completa, en un solo archivo) y `placa.png` (el flyer que usa el botón de compartir) |
-| `flyer/` | Flyer 1080 x 1920 de la emisión del sábado 12/12/2026 a las 18:25 h |
+| `flyer/` | Flyer de alerta 1080 x 1920 de la emisión del sábado 12/12/2026 a las 18:25 h y flyer de recomendaciones para los días de lluvia |
 | `datos/` | Ítems de la emisión, polígonos de las zonas de alerta copiados del feed CAP y geometría de provincias y departamentos |
-| `scripts/` | `build.py` arma `app/index.html` desde `tpl.html`; `placa_muni.py` genera el flyer con Pillow |
-| `assets/` | Logo de la Municipalidad, íconos de ResiBot, teléfono y WhatsApp, y la tipografía Nunito |
+| `scripts/` | `build.py` arma `app/index.html` desde `tpl.html`; `placa_muni.py` genera el flyer de alerta y `placa_recos.py` el de recomendaciones, con Pillow |
+| `assets/` | Logo de la Municipalidad, íconos de ResiBot, teléfono y WhatsApp, íconos de las recomendaciones (tomados de la placa oficial) y la tipografía Nunito |
 
 ## Regenerar
 

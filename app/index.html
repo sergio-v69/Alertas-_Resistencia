@@ -157,8 +157,14 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 
 <section class="card" id="placa"><h2>Placa para redes (9:16)</h2>
 <p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del sábado 12 a las 18:25 h. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
-<button class="btn pri" id="share2" type="button" style="display:block;margin:6px auto;min-height:46px;font-weight:700">Compartir flyer</button>
-<img src="placa.png?v=5" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="share2">Compartir flyer</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth">Compartir los dos flyers</button></div>
+<div class="meta" id="msgPlaca" role="status" style="text-align:center"></div>
+<img src="placa.png?v=6" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<section class="card" id="recos"><h2>Recomendaciones para los días de lluvia (9:16)</h2>
+<p class="meta">Placa aparte con las recomendaciones de la Municipalidad y los teléfonos de Defensa Civil. No depende de la emisión del SMN, así que sirve para cualquier alerta por lluvias o tormentas.</p>
+<div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareRecos">Compartir recomendaciones</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth2">Compartir los dos flyers</button></div>
+<div class="meta" id="msgRecos" role="status" style="text-align:center"></div>
+<img src="recomendaciones.png?v=1" alt="Placa de la Municipalidad de Resistencia: recomendaciones para los días de lluvia, con los teléfonos de ResiBot y de Defensa Civil" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
 <section class="card">
 <h2>Zonas del NEA en esta emisión</h2>
 <div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
@@ -363,29 +369,37 @@ setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
 // --- botones actualizar y compartir ---
 const SHARE_TXT='⚠️ *ALERTA AMARILLO* por tormentas ⛈️\n'+'📍 Resistencia, Barranqueras, Fontana y Puerto Vilelas\n'+'🕕 Desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h\n'+'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
 if(/github\.io$/.test(location.hostname))document.querySelectorAll('.onlyClaude').forEach(e=>e.remove());
-let imported=false, flyer=null;
-if(window.fetch)fetch('placa.png?v=5').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
-const FNAME='alerta-smn-resistencia-12-12-1825.png';
-function smsg(s){document.getElementById('shareMsg').textContent=s}
+let imported=false;
+const RECOS_TXT='☔ *Recomendaciones para los días de lluvia*\n'+'🏠 Permanecé en un lugar seguro\n'+'🔌 Desconectá los aparatos eléctricos y bajá los interruptores principales\n'+'🗑️ No saques la basura\n'+'⚡ No toques postes, cajas de luz o cables\n'+'🌳 Alejate de árboles y no los uses como resguardo\n'+'🚗 Circulá despacio y con las luces bajas encendidas\n\n'+'📞 Defensa Civil (WhatsApp): 362 516 2913 · 362 529 9957\n'+'🤖 ResiBot: 3624 858825\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
+const FLY={alerta:{src:'placa.png?v=6',name:'alerta-smn-resistencia-12-12-1825.png',title:'Alerta Amarillo por tormentas · Gran Resistencia',text:SHARE_TXT,sec:'placa',blob:null},
+  recos:{src:'recomendaciones.png?v=1',name:'recomendaciones-dias-de-lluvia-resistencia.png',title:'Recomendaciones para los días de lluvia',text:RECOS_TXT,sec:'recos',blob:null}};
+if(window.fetch)for(const k in FLY)fetch(FLY[k].src).then(r=>r.ok?r.blob():null).then(b=>{if(b)FLY[k].blob=b}).catch(()=>{});
+function smsg(id,s){const e=document.getElementById(id);if(e)e.textContent=s}
 document.getElementById('upd').addEventListener('click',()=>{all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
 document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));
-async function doShare(){
-  const note=imported?' El flyer muestra la emisión de las 18:25 h, no los archivos que cargaste.':'';
-  if(!flyer){try{const r=await fetch('placa.png?v=5');flyer=await r.blob()}catch(e){smsg('No pude cargar la imagen. Mantené apretado el flyer de abajo para guardarlo.');return}}
-  const file=new File([flyer],FNAME,{type:'image/png'});
+async function getBlob(k){if(!FLY[k].blob){const r=await fetch(FLY[k].src);if(!r.ok)throw new Error('http');FLY[k].blob=await r.blob()}return FLY[k].blob}
+async function doShare(keys,msg){
+  const note=(imported&&keys.includes('alerta'))?' El flyer de alerta muestra la emisión de las 18:25 h, no los archivos que cargaste.':'';
+  const files=[];
+  try{for(const k of keys)files.push(new File([await getBlob(k)],FLY[k].name,{type:'image/png'}))}
+  catch(e){smsg(msg,'No pude cargar la imagen. Mantené apretado el flyer para guardarlo.');return}
+  const first=FLY[keys[0]];
   if(navigator.canShare&&navigator.share){
-    let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
-    if(ok){try{await navigator.share({files:[file],title:'Alerta Amarillo por tormentas · Gran Resistencia',text:SHARE_TXT});smsg('Listo.'+note);return}
-      catch(e){if(e&&e.name==='AbortError'){smsg('');return}}}
+    let ok=false;try{ok=navigator.canShare({files})}catch(e){}
+    if(ok){try{await navigator.share({files,title:first.title,text:first.text});smsg(msg,'Listo.'+note);return}
+      catch(e){if(e&&e.name==='AbortError'){smsg(msg,'');return}}}
   }
   let dl=null;try{dl=await claude.use('downloads')}catch(e){}
-  if(dl){try{await dl.save({filename:FNAME,data:flyer});smsg('Flyer guardado. Ya lo podés subir a tus redes.'+note);return}
-    catch(e){if(e&&e.code==='declined'){smsg('');return}if(e&&e.code==='rate_limited'){smsg('Esperá un momento y volvé a tocar el botón.');return}}}
-  smsg('Este navegador no deja compartir ni guardar desde la página. Mantené apretado el flyer de abajo o hacé clic derecho y elegí guardar imagen.'+note);
-  document.getElementById('placa').scrollIntoView({block:'start',behavior:'smooth'});
+  if(dl){try{for(const f of files)await dl.save({filename:f.name,data:f});smsg(msg,(files.length>1?'Flyers guardados.':'Flyer guardado.')+' Ya los podés subir a tus redes.'+note);return}
+    catch(e){if(e&&e.code==='declined'){smsg(msg,'');return}if(e&&e.code==='rate_limited'){smsg(msg,'Esperá un momento y volvé a tocar el botón.');return}}}
+  smsg(msg,'Este navegador no deja compartir ni guardar desde la página. Mantené apretado el flyer o hacé clic derecho y elegí guardar imagen.'+note);
+  document.getElementById(first.sec).scrollIntoView({block:'start',behavior:'smooth'});
 }
-document.getElementById('share').addEventListener('click',doShare);
-document.getElementById('share2').addEventListener('click',doShare);
+document.getElementById('share').addEventListener('click',()=>doShare(['alerta'],'shareMsg'));
+document.getElementById('share2').addEventListener('click',()=>doShare(['alerta'],'msgPlaca'));
+document.getElementById('shareRecos').addEventListener('click',()=>doShare(['recos'],'msgRecos'));
+document.getElementById('shareBoth').addEventListener('click',()=>doShare(['alerta','recos'],'msgPlaca'));
+document.getElementById('shareBoth2').addEventListener('click',()=>doShare(['alerta','recos'],'msgRecos'));
 
 }
 </script>

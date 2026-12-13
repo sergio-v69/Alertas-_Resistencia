@@ -51,17 +51,17 @@ f1=F(600,34); f2=F(900,34)
 T(P,312,'Emitida por el ',f1,INK); T(P+tw('Emitida por el ',f1),312,'Servicio Meteorológico Nacional',f2,INK)
 # ---------- vigencia ----------
 vy=398
-T(P,vy,'Desde hoy sábado 12 a las 18:25 h',F(900,40),INK)
-T(P,vy+50,'hasta el lunes 14 a las 18 h',F(900,40),INK)
-T(P,vy+104,'Resistencia, Barranqueras, Fontana y Puerto Vilelas',F(700,29),GREEN)
+T(P,vy,'Desde hoy sábado 12 a las 18:25 h',F(900,44),INK)
+T(P,vy+54,'hasta el lunes 14 a las 18 h',F(900,44),INK)
+T(P,vy+114,'Resistencia, Barranqueras, Fontana y Puerto Vilelas',F(700,31),GREEN)
 # ---------- mapa ----------
 k=1304.78
 def m(p): return math.log(math.tan(math.pi/4+math.radians(p)/2))
 def pj(lat,lon): return (273.1+k*math.radians(lon+73.577), k*(m(-21.781)-m(lat)))
 LON0,LON1,LAT0,LAT1=CROP
 X0,Y0=pj(LAT0,LON0); X1,Y1=pj(LAT1,LON1)
-mx,my,mw,mh=P,556,1080-2*P,400
-sc=mw/(pj(-27,-55.2)[0]-pj(-27,-63.6)[0])
+mx,my,mw,mh=P,576,1080-2*P,520
+sc=mw/(pj(-27,-55.6)[0]-pj(-27,-63.2)[0])
 cxm,cym=pj(-27.1,-59.4)
 ox=mx+mw/2-(cxm-X0)*sc; oy=my+mh/2-(cym-Y0)*sc
 def tp(x,y): return ((ox+(x-X0)*sc)*S,(oy+(y-Y0)*sc)*S)
@@ -97,13 +97,13 @@ ze=[tp(*q) for q in zones['ZE']]
 ld.line(ze+[ze[0]],fill=GREEN,width=int(5*S),joint='curve')
 def lab(t,lat,lon,f,c=(110,100,60)):
     x,y=tp(*pj(lat,lon)); ld.text((x,y),t,font=f,fill=c,anchor='mm')
-fl=F(800,21)
-for t,la,lo in [('CHACO',-26.75,-61.05),('FORMOSA',-26.05,-59.0),('CORRIENTES',-27.85,-57.0),('PARAGUAY',-25.75,-57.0),('MISIONES',-27.62,-55.95)]:
+fl=F(800,24)
+for t,la,lo in [('CHACO',-26.75,-61.05),('FORMOSA',-26.05,-59.0),('CORRIENTES',-28.35,-57.55),('PARAGUAY',-25.75,-57.0),('MISIONES',-27.95,-56.2)]:
     lab(t,la,lo,fl,(110,120,140) if t=='PARAGUAY' else (90,75,20))
 def pt(t,lat,lon,big=False,dx=14,anchor='lm'):
     x,y=tp(*pj(lat,lon)); r=(11 if big else 7)*S
     ld.ellipse((x-r,y-r,x+r,y+r),fill=WHITE,outline=INK,width=int(3*S))
-    ld.text((x+dx*S,y),t,font=F(900,30 if big else 22),fill=INK,anchor=anchor,stroke_width=int(5*S),stroke_fill=WHITE)
+    ld.text((x+dx*S,y),t,font=F(900,34 if big else 25),fill=INK,anchor=anchor,stroke_width=int(5*S),stroke_fill=WHITE)
 pt('Corrientes',-27.4692,-58.8306)
 pt('Resistencia',-27.4514,-58.9867,True,dx=-18,anchor='rm')
 pt('Formosa',-26.1849,-58.1731)
@@ -111,7 +111,7 @@ mask=Image.new('L',(W,H),0); ImageDraw.Draw(mask).rounded_rectangle((mx*S,my*S,(
 img.paste(lay,(0,0),mask); d=ImageDraw.Draw(img)
 RR((mx,my,mx+mw,my+mh),28,outline=(200,200,200),width=int(2*S))
 # chips
-f=F(800,21); cy=my+14
+f=F(800,23); cy=my+14
 t='Nivel máximo hasta el lunes'; RR((mx+14,cy,mx+14+tw(t,f)+28,cy+38),12,fill=WHITE); T(mx+28,cy+19,t,f,INK,'lm')
 lx=mx+14; ly=my+mh-52
 for name,c,box in (('Amarillo',AM,1),('Naranja: domingo de 6 a 12 h',NA,1),('Zona de Resistencia',GREEN,0)):
@@ -121,71 +121,54 @@ for name,c,box in (('Amarillo',AM,1),('Naranja: domingo de 6 a 12 h',NA,1),('Zon
     else: RR((lx+12,ly+9,lx+32,ly+29),5,outline=c,width=int(4*S))
     T(lx+42,ly+19,name,f,INK,'lm'); lx+=w+8
 # ---------- franjas ----------
-fy=980
-T(P,fy,'Franjas horarias en Resistencia',F(900,34),INK)
+fy=1122
+T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
 days=[('Sábado 12',['p','p','p',1]),('Domingo 13',[1,1,1,1]),('Lunes 14',[1,1,1,0])]
 names=['Mad.','Mañ.','Tarde','Noche']
 gw=(1080-2*P-2*18)/3; cw=(gw-3*6)/4
 for i,(dn,cells) in enumerate(days):
     x=P+i*(gw+18)
-    T(x,fy+48,dn,F(800,27),INK)
+    T(x,fy+54,dn,F(800,30),INK)
     for j,c in enumerate(cells):
-        cx0=x+j*(cw+6); y=fy+86
+        cx0=x+j*(cw+6); y=fy+98
         col={'p':(225,225,225),1:AM,2:NA,0:VE}[c]
-        RR((cx0,y,cx0+cw,y+78),12,fill=col)
+        RR((cx0,y,cx0+cw,y+96),14,fill=col)
         tc=WHITE if c==0 else (120,120,120) if c=='p' else INK
-        T(cx0+cw/2,y+25,names[j],F(800,20),tc,'mm')
-        T(cx0+cw/2,y+54,{'p':'pasó',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}[c],F(700,16),tc,'mm')
+        T(cx0+cw/2,y+32,names[j],F(800,23),tc,'mm')
+        T(cx0+cw/2,y+66,{'p':'pasó',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}[c],F(700,16),tc,'mm')
 for i in (1,2):
     lx=P+i*(gw+18)-9
-    d.line(((lx*S,(fy+44)*S),(lx*S,(fy+164)*S)),fill=(150,150,150),width=int(2*S))
-T(P,fy+174,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,20),MUT)
+    d.line(((lx*S,(fy+50)*S),(lx*S,(fy+194)*S)),fill=(150,150,150),width=int(2*S))
+T(P,fy+206,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,22),MUT)
 # ---------- qué se espera ----------
-ey=1190
-T(P,ey,'Se esperan tormentas de variada',F(900,34),INK)
-T(P,ey+40,'intensidad, algunas fuertes.',F(900,34),INK)
+ey=1374
+T(P,ey,'Se esperan tormentas de variada',F(900,38),INK)
+T(P,ey+44,'intensidad, algunas fuertes.',F(900,38),INK)
 body=['Podrían estar acompañadas por abundantes lluvias en cortos','períodos (de 30 a 70 mm, puntualmente más), granizo, ráfagas','que pueden superar los 70 km/h y actividad eléctrica frecuente.']
-for i,l in enumerate(body): T(P,ey+86+i*31,l,F(600,24),INK)
-# ---------- recomendaciones ----------
-ry=1390
-tri(P+28,ry+26,52,fill=WHITE,out=GREEN,ow=5)
-f=F(900,30); t='RECOMENDACIONES:'
-RR((P+62,ry+4,P+62+tw(t,f)+44,ry+50),23,outline=GREEN,width=int(3*S))
-T(P+80,ry+27,t,f,INK,'lm')
-recs=[('No sacar la basura',' y mantener limpios desagües y zanjas.'),
-      ('Desconectar los aparatos eléctricos',' y bajar los interruptores.'),
-      ('Asegurar techos, chapas y objetos',' que puedan volarse.'),
-      ('Permanecer en un lugar seguro,',' lejos de árboles y postes.'),
-      ('Evitar circular',' por calles inundadas.')]
-d.line(((P+10)*S,(ry+68)*S,(P+10)*S,(ry+62+5*31)*S),fill=GREEN,width=int(3*S))
-fb=F(900,24); fn=F(600,24)
-for i,(b,n) in enumerate(recs):
-    y=ry+62+i*31
-    d.ellipse(((P+26)*S,(y+12)*S,(P+33)*S,(y+19)*S),fill=GREEN)
-    T(P+44,y,b,fb,INK); T(P+44+tw(b,fb),y,n,fn,INK)
+for i,l in enumerate(body): T(P,ey+96+i*33,l,F(600,25.5),INK)
 # ---------- teléfonos ----------
-cy=1612
+cy=1592
 d.rounded_rectangle(((P-8)*S,cy*S,(1080-P+8)*S,(1920+40)*S),radius=36*S,outline=GREEN,width=int(3*S))
-t='Ante cualquier emergencia, contactate a los teléfonos:'; f=F(900,27)
-T(540,cy+30,t,f,INK,'mm'); w=tw(t,f); d.line(((540-w/2)*S,(cy+48)*S,(540+w/2)*S,(cy+48)*S),fill=INK,width=int(2*S))
+t='Ante cualquier emergencia, contactate a los teléfonos:'; f=F(900,29)
+T(540,cy+32,t,f,INK,'mm'); w=tw(t,f); d.line(((540-w/2)*S,(cy+51)*S,(540+w/2)*S,(cy+51)*S),fill=INK,width=int(2*S))
 def paste(name,x,y,h):
     c=Image.open(D('assets',name)).convert('RGB'); c=c.resize((int(c.width*h/c.height*S),int(h*S)),Image.LANCZOS); img.paste(c,(int(x*S),int(y*S)))
-paste('resibot.png',P+6,cy+60,104)              # ResiBot
-paste('telefono.png',P+110,cy+70,34)              # teléfono
-T(P+150,cy+87,'3624 858825',F(900,38),GREEN,'lm')
-T(P+112,cy+124,'Centro de Atención Digital',F(800,20),GREEN,'lm')
+paste('resibot.png',P+6,cy+66,112)              # ResiBot
+paste('telefono.png',P+116,cy+78,36)              # teléfono
+T(P+158,cy+96,'3624 858825',F(900,42),GREEN,'lm')
+T(P+120,cy+136,'Centro de Atención Digital',F(800,22),GREEN,'lm')
 # Defensa Civil
 bx=556
-dx0,dy0=bx+8,cy+54
+dx0,dy0=bx+8,cy+62
 tr=[(dx0+32,dy0),(dx0+64,dy0+58),(dx0,dy0+58)]
 d.polygon([(x*S,y*S) for x,y in tr],fill=(41,171,226))
 d.ellipse(((dx0+15)*S,(dy0+24)*S,(dx0+49)*S,(dy0+55)*S),fill=WHITE)
 T(dx0+32,dy0+40,'DC',F(900,16),(225,35,40),'mm')
-T(bx+84,cy+66,'DIRECCIÓN GENERAL DE',F(700,17),DGREY,'lm')
-T(bx+84,cy+90,'DEFENSA CIVIL',F(900,26),DGREY,'lm')
-paste('whatsapp.png',bx+12,cy+122,52)            # WhatsApp
-T(bx+80,cy+134,'362 516 2913',F(900,30),GREEN,'lm')
-T(bx+80,cy+166,'362 529 9957',F(900,30),GREEN,'lm')
+T(bx+84,cy+74,'DIRECCIÓN GENERAL DE',F(700,18),DGREY,'lm')
+T(bx+84,cy+100,'DEFENSA CIVIL',F(900,28),DGREY,'lm')
+paste('whatsapp.png',bx+12,cy+134,54)            # WhatsApp
+T(bx+82,cy+146,'362 516 2913',F(900,32),GREEN,'lm')
+T(bx+82,cy+180,'362 529 9957',F(900,32),GREEN,'lm')
 
 # ---------- pie gris con logo ----------
 fy2=1800
