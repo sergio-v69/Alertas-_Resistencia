@@ -40,8 +40,28 @@ def txt(el, tag):
     if x is None: x = el.find(tag) if el is not None else None
     return (x.text or '').strip() if x is not None else ''
 
+def rss_items_texto(raw, err):
+    """Respaldo si el RSS del SMN no es XML válido: saca los enlaces de los items con una expresión regular."""
+    t = raw.decode('utf-8', 'replace')
+    ls = t.splitlines()
+    m = re.search(r'line (\d+)', str(err)); n = int(m.group(1)) if m else 0
+    if n:
+        print('RSS del SMN mal formado; líneas cercanas al error:', file=sys.stderr)
+        for i in range(max(0, n - 3), min(len(ls), n + 1)):
+            print(f'  {i + 1}: {ls[i][:240]!r}', file=sys.stderr)
+    cab = t[:3000].lower()
+    if '<channel' not in cab or ('meteorol' not in cab and 'smn' not in cab):
+        raise ValueError('El RSS no parece del SMN')
+    links = re.findall(r'<item\b.*?<link>\s*(https://ssl\.smn\.gob\.ar/[^<\s]+?)\s*</link>', t, re.S)
+    links = [html.unescape(u) for u in links]
+    print(f'Uso {len(links)} enlaces sacados del texto del RSS.', file=sys.stderr)
+    return links
+
 def rss_items(raw):
-    root = ET.fromstring(raw)
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as e:
+        return rss_items_texto(raw, e)
     ch = root.find('channel')
     if ch is None: raise ValueError('No es un RSS')
     title = (txt(ch, 'title') + ' ' + txt(ch, 'description') + ' ' + txt(ch, 'copyright')).lower()
