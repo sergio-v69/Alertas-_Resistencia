@@ -158,7 +158,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <section class="card" id="placa"><h2>Placa para redes (9:16)</h2>
 <p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del sábado 12 a las 18:25 h. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
 <button class="btn pri" id="share2" type="button" style="display:block;margin:6px auto;min-height:46px;font-weight:700">Compartir flyer</button>
-<img src="placa.png?v=4" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<img src="placa.png?v=5" alt="Placa de la Municipalidad de Resistencia: Alerta Amarillo por tormentas para Resistencia, Barranqueras, Fontana y Puerto Vilelas, desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
 <section class="card">
 <h2>Zonas del NEA en esta emisión</h2>
 <div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
@@ -361,20 +361,21 @@ function all(){status();franjas();avisos();table();draw()}
 all();
 setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
 // --- botones actualizar y compartir ---
+const SHARE_TXT='⚠️ *ALERTA AMARILLO* por tormentas ⛈️\n'+'📍 Resistencia, Barranqueras, Fontana y Puerto Vilelas\n'+'🕕 Desde el sábado 12 a las 18:25 h hasta el lunes 14 a las 18 h\n'+'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
 if(/github\.io$/.test(location.hostname))document.querySelectorAll('.onlyClaude').forEach(e=>e.remove());
 let imported=false, flyer=null;
-if(window.fetch)fetch('placa.png?v=4').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
+if(window.fetch)fetch('placa.png?v=5').then(r=>r.ok?r.blob():null).then(b=>{flyer=b}).catch(()=>{});
 const FNAME='alerta-smn-resistencia-12-12-1825.png';
 function smsg(s){document.getElementById('shareMsg').textContent=s}
 document.getElementById('upd').addEventListener('click',()=>{all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
 document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));
 async function doShare(){
   const note=imported?' El flyer muestra la emisión de las 18:25 h, no los archivos que cargaste.':'';
-  if(!flyer){try{const r=await fetch('placa.png?v=4');flyer=await r.blob()}catch(e){smsg('No pude cargar la imagen. Mantené apretado el flyer de abajo para guardarlo.');return}}
+  if(!flyer){try{const r=await fetch('placa.png?v=5');flyer=await r.blob()}catch(e){smsg('No pude cargar la imagen. Mantené apretado el flyer de abajo para guardarlo.');return}}
   const file=new File([flyer],FNAME,{type:'image/png'});
   if(navigator.canShare&&navigator.share){
     let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
-    if(ok){try{await navigator.share({files:[file],title:'Alerta Amarillo por tormentas · Gran Resistencia',text:'Alerta Amarillo por tormentas del SMN para Resistencia, Barranqueras, Fontana y Puerto Vilelas. Fuente: smn.gob.ar/alertas'});smsg('Listo.'+note);return}
+    if(ok){try{await navigator.share({files:[file],title:'Alerta Amarillo por tormentas · Gran Resistencia',text:SHARE_TXT});smsg('Listo.'+note);return}
       catch(e){if(e&&e.name==='AbortError'){smsg('');return}}}
   }
   let dl=null;try{dl=await claude.use('downloads')}catch(e){}

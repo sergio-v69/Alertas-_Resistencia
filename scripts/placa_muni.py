@@ -136,6 +136,9 @@ for i,(dn,cells) in enumerate(days):
         tc=WHITE if c==0 else (120,120,120) if c=='p' else INK
         T(cx0+cw/2,y+25,names[j],F(800,20),tc,'mm')
         T(cx0+cw/2,y+54,{'p':'pasó',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}[c],F(700,16),tc,'mm')
+for i in (1,2):
+    lx=P+i*(gw+18)-9
+    d.line(((lx*S,(fy+44)*S),(lx*S,(fy+164)*S)),fill=(150,150,150),width=int(2*S))
 T(P,fy+174,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,20),MUT)
 # ---------- qué se espera ----------
 ey=1190
