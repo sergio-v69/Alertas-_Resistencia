@@ -193,7 +193,7 @@ if NIV and desc:
     tit=_re.sub(r'^(El|La|Las|Los) (área|zona|zonas|áreas) (será|serán|estará|estarán) afectad[ao]s? por ','Se esperan ',sen[0])
     tit=tit[0].upper()+tit[1:]
     body=sen[1] if len(sen)>1 else ''
-    body=_re.sub(r'^Estas? (podrían|podría)\b','Podrían',body)
+    body=_re.sub(r'^(Estas?|Las mismas|Los mismos) (podrían|podría)\b','Podrían',body)
 elif NIV:
     tit='Seguí las indicaciones oficiales.'; body='El SMN no publicó un texto descriptivo para esta zona.'
 else:
