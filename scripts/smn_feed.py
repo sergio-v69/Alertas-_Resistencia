@@ -110,9 +110,19 @@ def make_clock(caps, now):
         return with_off, False
     return as_utc, True
 
+def leido(fetch, url, parser, tries=3, wait=20):
+    """Baja y lee un XML del SMN; si llega cortado (el SMN lo está escribiendo), espera y reintenta."""
+    for k in range(tries):
+        try:
+            return parser(fetch(url))
+        except ET.ParseError as e:
+            print(f'XML incompleto o mal formado en {url}: {e} (intento {k + 1} de {tries})', file=sys.stderr)
+            if k == tries - 1: raise ValueError(f'XML mal formado en {url}: {e}')
+            time.sleep(wait * (k + 1))
+
 def leer(now=None, fetch=get):
     now = now or datetime.now(UTC)
-    links = rss_items(fetch(FEED))
+    links = leido(fetch, FEED, rss_items)
     st = [(stamp(u), u) for u in links]
     st = [x for x in st if x[0]]
     if not st:
@@ -120,8 +130,7 @@ def leer(now=None, fetch=get):
     top = max(t for t, _ in st)
     emi = [u for t, u in st if t >= top - timedelta(minutes=60)]
     with ThreadPoolExecutor(8) as ex:
-        raws = list(ex.map(fetch, emi))
-    caps = [parse_cap(r) for r in raws]
+        caps = list(ex.map(lambda u: leido(fetch, u, parse_cap), emi))
     clock, utc_clock = make_clock(caps, now)
     sent = max(clock(c['sent']) for c in caps if c['sent'])
     zones = {}; zkey = {}; items = []; descs = {}
