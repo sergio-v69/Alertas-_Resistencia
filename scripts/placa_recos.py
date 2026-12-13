@@ -12,12 +12,12 @@ def T(x,y,t,f,c=INK,anchor='la'): d.text((x*S,y*S),t,font=f,fill=c,anchor=anchor
 def tw(t,f): return d.textlength(t,font=f)/S
 def RR(b,r,**k): d.rounded_rectangle(tuple(v*S for v in b),radius=r*S,**k)
 # ---------- encabezado verde ----------
-HH=360; R=150
+HH=330; R=140
 d.rectangle((0,0,W,HH*S),fill=GREEN)
 d.rectangle((0,(HH-R)*S,R*S,HH*S),fill=WHITE)
 d.pieslice((0,(HH-2*R)*S,2*R*S,HH*S),90,180,fill=GREEN)
 # paraguas
-ux,uy,ur=890,170,120
+ux,uy,ur=895,150,110
 d.pieslice(((ux-ur)*S,(uy-ur)*S,(ux+ur)*S,(uy+ur)*S),180,360,fill=(238,88,64))
 for i in range(4):  # festón inferior
     cx=ux-ur+ur/4+i*ur/2; rr=ur/4
@@ -32,21 +32,24 @@ for (x,y,r) in [(-150,-40,15),(-120,-110,13),(150,-90,13),(130,30,11)]:
     cx,cy=ux+x,uy+y
     d.polygon([((cx)*S,(cy-r*1.8)*S),((cx-r*0.9)*S,(cy-r*0.2)*S),((cx+r*0.9)*S,(cy-r*0.2)*S)],fill=(150,215,245))
     d.ellipse(((cx-r)*S,(cy-r)*S,(cx+r)*S,(cy+r)*S),fill=(150,215,245))
-T(P,70,'RECOMENDACIONES',F(800,46),WHITE)
-T(P,128,'PARA LOS DÍAS',F(900,78),WHITE)
-T(P,214,'DE LLUVIA',F(900,78),WHITE)
+T(P,58,'RECOMENDACIONES',F(800,44),WHITE)
+T(P,112,'PARA LOS DÍAS',F(900,74),WHITE)
+T(P,194,'DE LLUVIA',F(900,74),WHITE)
 # ---------- recomendaciones ----------
 RECS=[('casa','Permanecé','en un lugar seguro.'),
       ('enchufe','Desconectá','los aparatos eléctricos y bajá los interruptores principales.'),
-      ('basura','No saques','la basura.'),
       ('desague','Mantené','limpios desagües y canaletas.'),
       ('macetas','Asegurá','objetos que puedan volarse.'),
       ('poste','No toques','postes, cajas de luz o cables.'),
       ('arbol','Alejate','de árboles y no los uses como resguardo.'),
+      ('basura','No saques','la basura ni la dejes suelta en la calle.'),
+      ('horario','Respetá','los horarios de recolección de residuos.'),
+      ('ramas','No dejes','restos verdes sueltos en la vía pública.'),
+      ('anegada','No circules','por calles anegadas.'),
       ('velocidad','Circulá','despacio y con las luces bajas encendidas.'),
       ('rueda','Tené en cuenta','la distancia de frenado.')]
-fb=F(900,35); fn=F(600,35)
-y0=392; rh=129; tx=P+142; maxw=1080-P-tx
+fb=F(900,31); fn=F(600,31)
+y0=352; rh=101; tx=P+118; maxw=1080-P-tx
 def lines(b,n):
     words=n.split(); out=[]; cur=b+' '; first=True
     for wd in words:
@@ -56,10 +59,10 @@ def lines(b,n):
 for i,(ic,b,n) in enumerate(RECS):
     y=y0+i*rh
     if i: d.line(((tx)*S,(y-1)*S,(1080-P)*S,(y-1)*S),fill=(225,225,225),width=int(2*S))
-    RR((P,y+12,P+108,y+120),26,fill=LGREEN)
-    m=Image.open(D('assets','iconos_recomendaciones',ic+'.png')).getchannel('A').resize((int(88*S),int(88*S)),Image.LANCZOS).filter(ImageFilter.MaxFilter(3))
-    col=Image.new('RGB',m.size,GREEN); img.paste(col,(int((P+10)*S),int((y+22)*S)),m)
-    ls=lines(b,n); lh=42; ty=y+66-lh*len(ls)/2
+    RR((P,y+9,P+92,y+92),22,fill=LGREEN)
+    m=Image.open(D('assets','iconos_recomendaciones',ic+'.png')).getchannel('A').resize((int(74*S),int(74*S)),Image.LANCZOS).filter(ImageFilter.MaxFilter(3))
+    col=Image.new('RGB',m.size,GREEN); img.paste(col,(int((P+9)*S),int((y+18)*S)),m)
+    ls=lines(b,n); lh=37; ty=y+52-lh*len(ls)/2
     for j,l in enumerate(ls):
         yy=ty+j*lh
         if j==0:
