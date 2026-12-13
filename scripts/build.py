@@ -1,5 +1,5 @@
 import json, re, math
-import os, sys, html as H
+import os, sys, hashlib, html as H
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import emision as EM
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
@@ -137,13 +137,15 @@ for v in E.get('avisos',[]):
     P_=[proj(la,lo) for la,lo in v['poly']]
     avisos.append({'t':v['t'],'area':v['area'],'a':v['a'],'b':v['b'],'l':v['l'],'res':v['res'],
                    'd':'M'+'L'.join(f'{(a-x0):.1f} {(b-y0):.1f}' for a,b in P_)+'Z'})
+def huella(n): return hashlib.md5(open(os.path.join(B,'app',n),'rb').read()).hexdigest()[:6]
+RVER=huella('recomendaciones.png')
 JS={'id':E['id'],'sent':E['sent'],'read':E['read'],'res':E['res'],'items':E['items'],
-    'names':{k:nombre(k) for k in zones},'avisos':avisos,'share':share,'ver':E['id'][-14:],
+    'names':{k:nombre(k) for k in zones},'avisos':avisos,'share':share,'ver':E['id'][-14:]+'-'+huella('placa.png'),
     'fly':f'alerta-smn-resistencia-{a0:%d-%m-%H%M}.png','fly_title':fly_title}
 tpl=open(os.path.join(B,'scripts','tpl.html'),encoding='utf-8').read()
 J=lambda o: json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 out=(tpl.replace('__GEO__',J(G)).replace('__EMISION__',J(JS)).replace('__TAGLINE__',tag).replace('__DESC__',desc)
-     .replace('__EMI_TXT__',H.escape(EM.emision_txt(E))).replace('__VER__',JS['ver']).replace('__PLACA_ALT__',H.escape(alt,quote=True)))
+     .replace('__EMI_TXT__',H.escape(EM.emision_txt(E))).replace('__VER__',JS['ver']).replace('__RVER__',RVER).replace('__PLACA_ALT__',H.escape(alt,quote=True)))
 assert '__' not in re.sub(r'__proto__','',out.split('<script>')[0]) and '__EMISION__' not in out
 open(os.path.join(B,'app','index.html'),'w',encoding='utf-8').write(out)
 pass

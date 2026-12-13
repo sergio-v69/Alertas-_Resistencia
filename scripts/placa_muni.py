@@ -80,7 +80,7 @@ def m(p): return math.log(math.tan(math.pi/4+math.radians(p)/2))
 def pj(lat,lon): return (273.1+k*math.radians(lon+73.577), k*(m(-21.781)-m(lat)))
 LON0,LON1,LAT0,LAT1=CROP
 X0,Y0=pj(LAT0,LON0); X1,Y1=pj(LAT1,LON1)
-mx,my,mw,mh=P,576,1080-2*P,520
+mx,my,mw,mh=P,576,1080-2*P,460
 sc=mw/(pj(-27,-55.6)[0]-pj(-27,-63.2)[0])
 cxm,cym=pj(-27.1,-59.4)
 ox=mx+mw/2-(cxm-X0)*sc; oy=my+mh/2-(cym-Y0)*sc
@@ -159,7 +159,7 @@ for name,per,c,box in chips:
     else: RR((lx+12,ly+9,lx+32,ly+29),5,outline=c,width=int(4*S))
     T(lx+42,ly+19,name,f,INK,'lm'); lx+=w+8
 # ---------- franjas ----------
-fy=1122
+fy=1062
 T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
 days=[(EM.dia(d0).capitalize()+' '+str(EM.art(d0).day),cl) for d0,cl in RS['dias']]
 names=['Mad.','Mañ.','Tarde','Noche']
@@ -199,7 +199,7 @@ elif NIV:
 else:
     tit='No hay alertas para Resistencia en esta emisión.'
     body='Igual conviene mantenerse informado: el SMN actualiza sus alertas alrededor de las 6:30 y las 18:30 h, y emite avisos a corto plazo cuando hace falta.'
-ey=1366; bottom=1578
+ey=1306; bottom=1486
 for ft,lt,fb,lb in ((38,44,25.5,32),(36,42,24,30),(34,40,23,28),(32,38,21,26),(30,35,19,24)):
     tl=wrap(tit,F(900,ft),1080-2*P); bl=wrap(body,F(600,fb),1080-2*P)
     if len(tl)==2:  # repartir el título en dos líneas parejas
@@ -213,7 +213,7 @@ for ft,lt,fb,lb in ((38,44,25.5,32),(36,42,24,30),(34,40,23,28),(32,38,21,26),(3
 for i,l in enumerate(tl): T(P,ey+i*lt,l,F(900,ft),INK)
 for i,l in enumerate(bl): T(P,ey+len(tl)*lt+8+i*lb,l,F(600,fb),INK)
 # ---------- teléfonos ----------
-cy=1592
+cy=1500
 d.rounded_rectangle(((P-8)*S,cy*S,(1080-P+8)*S,(1920+40)*S),radius=36*S,outline=GREEN,width=int(3*S))
 t='Ante cualquier emergencia, contactate a los teléfonos:'; f=F(900,29)
 T(540,cy+32,t,f,INK,'mm'); w=tw(t,f); d.line(((540-w/2)*S,(cy+51)*S,(540+w/2)*S,(cy+51)*S),fill=INK,width=int(2*S))
@@ -237,17 +237,7 @@ T(bx+82,cy+146,'362 516 2913',F(900,32),GREEN,'lm')
 T(bx+82,cy+180,'362 529 9957',F(900,32),GREEN,'lm')
 
 # ---------- pie gris con logo ----------
-fy2=1800
-d.rounded_rectangle((0,fy2*S,W,(1920+60)*S),radius=60*S,fill=GREY)
-lg=Image.open(D('assets','logo_municipalidad.png')).convert('RGBA')
-lh=110; lw=lg.width*lh/lg.height
-lg=lg.resize((int(lw*S),int(lh*S)),Image.LANCZOS)
-img.paste(lg,(int(P*S),int((fy2+6)*S)),lg)
-lx2=P+lw+20
-d.line((lx2*S,(fy2+30)*S,lx2*S,(fy2+90)*S),fill=(160,160,160),width=int(2*S))
-T(lx2+18,fy2+38,'Subsecretaría de',F(700,22),DGREY)
-T(lx2+18,fy2+62,'Asuntos Hídricos',F(900,24),GREEN)
-T(1080-P,fy2+46,'Fuente: Servicio Meteorológico Nacional',F(800,21),DGREY,'ra')
-T(1080-P,fy2+74,EM.pie_txt(E),F(600,21),DGREY,'ra')
+import pie_muni
+pie_muni.dibujar(img,d,S,'Fuente: Servicio Meteorológico Nacional  ·  '+EM.pie_txt(E))
 out=img.resize((1080,1920),Image.LANCZOS); out.save(sys.argv[1] if len(sys.argv)>1 else D('flyer','flyer.png'),optimize=True)
 print('ok')

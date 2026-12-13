@@ -28,7 +28,7 @@ Los datos de alerta son los de la última emisión cargada en el repositorio, no
 | `app/` | `index.html` (la app completa, en un solo archivo) y `placa.png` (el flyer que usa el botón de compartir) |
 | `flyer/` | `flyer_alerta_vigente.png` (flyer de alerta de la última emisión, lo reemplaza la actualización automática) y flyer de recomendaciones para los días de lluvia |
 | `datos/` | `emision.json` (la última emisión leída del feed oficial: zonas, tramos, niveles y texto del SMN) y geometría de provincias y departamentos |
-| `scripts/` | `smn_feed.py` lee el feed del SMN y escribe `datos/emision.json`; `build.py` arma `app/index.html` y `docs/` desde `tpl.html`; `placa_muni.py` genera el flyer de alerta y `placa_recos.py` el de recomendaciones, con Pillow |
+| `scripts/` | `smn_feed.py` lee el feed del SMN y escribe `datos/emision.json`; `build.py` arma `app/index.html` y `docs/` desde `tpl.html`; `placa_muni.py` genera el flyer de alerta y `placa_recos.py` el de recomendaciones, con Pillow; `pie_muni.py` dibuja el pie de los dos, con el logo de la Municipalidad y la Subsecretaría |
 | `assets/` | Logo de la Municipalidad, íconos de ResiBot, teléfono y WhatsApp, íconos de las recomendaciones (tomados de la placa oficial) y la tipografía Nunito |
 
 ## Actualización automática

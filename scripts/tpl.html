@@ -164,7 +164,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <p class="meta">Placa aparte con las recomendaciones de la Municipalidad y los teléfonos de Defensa Civil. No depende de la emisión del SMN, así que sirve para cualquier alerta por lluvias o tormentas.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareRecos">Compartir recomendaciones</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth2">Compartir los dos flyers</button></div>
 <div class="meta" id="msgRecos" role="status" style="text-align:center"></div>
-<img src="recomendaciones.png?v=2" alt="Placa de la Municipalidad de Resistencia: recomendaciones para los días de lluvia, con los teléfonos de ResiBot y de Defensa Civil" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<img src="recomendaciones.png?v=__RVER__" alt="Placa de la Municipalidad de Resistencia: recomendaciones para los días de lluvia, con los teléfonos de ResiBot y de Defensa Civil" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
 <section class="card">
 <h2>Zonas del NEA en esta emisión</h2>
 <div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
@@ -344,7 +344,7 @@ if(AUTO)document.querySelectorAll('.onlyClaude,.onlyStatic').forEach(e=>e.remove
 let imported=false;
 const RECOS_TXT='☔ *Recomendaciones para los días de lluvia*\n'+'🏠 Permanecé en un lugar seguro\n'+'🔌 Desconectá los aparatos eléctricos y bajá los interruptores principales\n'+'🗑️ No saques la basura ni la dejes suelta en la calle\n'+'🕒 Respetá los horarios de recolección de residuos\n'+'🌿 No dejes restos verdes sueltos en la vía pública\n'+'⚡ No toques postes, cajas de luz o cables\n'+'🌳 Alejate de árboles y no los uses como resguardo\n'+'🌊 No circules por calles anegadas\n'+'🚗 Circulá despacio y con las luces bajas encendidas\n\n'+'📞 Defensa Civil (WhatsApp): 362 516 2913 · 362 529 9957\n'+'🤖 ResiBot: 3624 858825\n\n'+'🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*';
 const FLY={alerta:{src:'placa.png?v='+E.ver,name:E.fly,title:E.fly_title,text:SHARE_TXT,sec:'placa',blob:null},
-  recos:{src:'recomendaciones.png?v=2',name:'recomendaciones-dias-de-lluvia-resistencia.png',title:'Recomendaciones para los días de lluvia',text:RECOS_TXT,sec:'recos',blob:null}};
+  recos:{src:'recomendaciones.png?v=__RVER__',name:'recomendaciones-dias-de-lluvia-resistencia.png',title:'Recomendaciones para los días de lluvia',text:RECOS_TXT,sec:'recos',blob:null}};
 if(window.fetch)for(const k in FLY)fetch(FLY[k].src).then(r=>r.ok?r.blob():null).then(b=>{if(b)FLY[k].blob=b}).catch(()=>{});
 function smsg(id,s){const e=document.getElementById(id);if(e)e.textContent=s}
 document.getElementById('upd').addEventListener('click',async()=>{
