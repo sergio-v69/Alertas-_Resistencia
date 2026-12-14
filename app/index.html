@@ -65,6 +65,7 @@ section{margin-top:16px}
 .cell.sel{outline:3px solid var(--acc);outline-offset:2px}
 .frlab{font-size:13px;color:var(--mut);margin-top:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.two.uno{grid-template-columns:minmax(0,1fr)}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:minmax(0,1fr)}}
 .txt blockquote{margin:10px 0;padding:12px 14px;border-left:4px solid var(--am);background:var(--bg3);border-radius:0 10px 10px 0}
 .txt ol{padding-left:22px;margin:8px 0}
@@ -134,8 +135,8 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <div class="frlab">Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h (hora argentina). Tocá una franja para ver en el mapa qué zonas tienen alerta en ese momento. El recuadro blanco marca la franja actual.</div>
 </section>
 
-<div class="two">
-<section class="card txt">
+<div class="two" id="twoTxt">
+<section class="card txt" id="txtOficial">
 <h2>Texto oficial de la alerta</h2>
 <p id="tagline"><span class="tag" style="background:var(--na)">Naranja</span> <b>Tormentas</b> · zona que incluye Bermejo, General Donovan, Libertad, San Fernando y 1° de Mayo</p>
 <blockquote id="desc">El área será afectada por tormentas fuertes, algunas severas. Las mismas podrían estar acompañadas por precipitaciones abundantes en cortos períodos, caída de granizo de diversos tamaños, ráfagas que pueden superar los 90 km/h y frecuente actividad eléctrica. Se esperan valores de precipitación acumulada entre 60 y 100 mm, que pueden excederse en forma puntual.</blockquote>
@@ -358,6 +359,8 @@ function flyerVis(){
   document.getElementById('sinAlerta').style.display=on?'none':'';
   document.getElementById('shareBoth2').style.display=on?'inline-block':'none';
   document.getElementById('sinAlertaEm').textContent=dt(SENT);
+  document.getElementById('txtOficial').style.display=on?'':'none';
+  document.getElementById('twoTxt').classList.toggle('uno',!on);
 }
 // visor a pantalla completa para los flyers (usa la pantalla completa del navegador si se puede)
 {const V=document.getElementById('visor'),VI=document.getElementById('visorImg');
