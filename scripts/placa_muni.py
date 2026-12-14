@@ -80,9 +80,9 @@ def m(p): return math.log(math.tan(math.pi/4+math.radians(p)/2))
 def pj(lat,lon): return (273.1+k*math.radians(lon+73.577), k*(m(-21.781)-m(lat)))
 LON0,LON1,LAT0,LAT1=CROP
 X0,Y0=pj(LAT0,LON0); X1,Y1=pj(LAT1,LON1)
-mx,my,mw,mh=P,576,1080-2*P,460
+mx,my,mw,mh=P,576,1080-2*P,430
 sc=mw/(pj(-27,-55.6)[0]-pj(-27,-63.2)[0])
-cxm,cym=pj(-27.1,-59.4)
+cxm,cym=pj(-27.32,-59.3)
 ox=mx+mw/2-(cxm-X0)*sc; oy=my+mh/2-(cym-Y0)*sc
 def tp(x,y): return ((ox+(x-X0)*sc)*S,(oy+(y-Y0)*sc)*S)
 g=json.load(open(D('datos','geo_provincias_departamentos.json')))
@@ -111,9 +111,13 @@ for key in ('chaco','ctes'):
         for r in rings(p['d']): ld.line([tp(*q) for q in r+[r[0]]],fill=(150,140,100),width=int(0.8*S))
 for p in g['prov']:
     for r in rings(p['d']): ld.line([tp(*q) for q in r+[r[0]]],fill=DGREY,width=int(2.4*S))
-for kk in E['res']:
-    ze=[tp(*q) for q in zones[kk]]
-    ld.line(ze+[ze[0]],fill=GREEN,width=int(5*S),joint='curve')
+# Departamento San Fernando (Resistencia, Barranqueras, Fontana, Puerto Vilelas) remarcado
+SF=[p for p in g['chaco'] if p['n']=='San Fernando']
+for p in SF:
+    for r in rings(p['d']):
+        q=[tp(*v) for v in r+[r[0]]]
+        ld.line(q,fill=WHITE,width=int(15*S),joint='curve')
+        ld.line(q,fill=GREEN,width=int(9*S),joint='curve')
 def lab(t,lat,lon,f,c=(110,100,60)):
     x,y=tp(*pj(lat,lon)); ld.text((x,y),t,font=f,fill=c,anchor='mm')
 fl=F(800,24)
@@ -126,6 +130,9 @@ def pt(t,lat,lon,big=False,dx=14,anchor='lm'):
 pt('Corrientes',-27.4692,-58.8306)
 pt('Resistencia',-27.4514,-58.9867,True,dx=-18,anchor='rm')
 pt('Formosa',-26.1849,-58.1731)
+if SF:
+    sx,sy=tp(595.6,152.0)
+    ld.text((sx-14*S,sy),'Dpto. San Fernando',font=F(900,23),fill=GREEN,anchor='rm',stroke_width=int(6*S),stroke_fill=WHITE)
 mask=Image.new('L',(W,H),0); ImageDraw.Draw(mask).rounded_rectangle((mx*S,my*S,(mx+mw)*S,(my+mh)*S),radius=28*S,fill=255)
 img.paste(lay,(0,0),mask); d=ImageDraw.Draw(img)
 RR((mx,my,mx+mw,my+mh),28,outline=(200,200,200),width=int(2*S))
@@ -147,7 +154,7 @@ def periodo(l):
 chips=[]
 for l in (1,2,3):
     if any(i[3]==l for i in ITEMS): chips.append([NIVN[l],periodo(l) if l>1 else '',LV[l],1])
-if E['res']: chips.append(['Zona de Resistencia','',GREEN,0])
+if SF: chips.append(['Dpto. San Fernando','',GREEN,0])
 tot=lambda: sum(tw(a+b,f)+70 for a,b,_,_ in chips)
 for ch in chips:
     if tot()>mw-28: ch[1]=''
@@ -160,7 +167,7 @@ for name,per,c,box in chips:
     else: RR((lx+12,ly+9,lx+32,ly+29),5,outline=c,width=int(4*S))
     T(lx+42,ly+19,name,f,INK,'lm'); lx+=w+8
 # ---------- franjas ----------
-fy=1062
+fy=1032
 T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
 days=[(EM.dia(d0).capitalize()+' '+str(EM.art(d0).day),cl) for d0,cl in RS['dias']]
 names=['Mad.','Mañ.','Tarde','Noche']
@@ -200,19 +207,32 @@ elif NIV:
 else:
     tit='No hay alertas para Resistencia en esta emisión.'
     body='Igual conviene mantenerse informado: el SMN actualiza sus alertas alrededor de las 6:30 y las 18:30 h, y emite avisos a corto plazo cuando hace falta.'
-ey=1306; bottom=1486
-for ft,lt,fb,lb in ((38,44,25.5,32),(36,42,24,30),(34,40,23,28),(32,38,21,26),(30,35,19,24)):
-    tl=wrap(tit,F(900,ft),1080-2*P); bl=wrap(body,F(600,fb),1080-2*P)
+ey=1272; bottom=1488
+# recuadro de color con la descripción del alerta (estilo placa del SMN): franja con el nivel y texto abajo
+BAND=50; PAD=16; IW=1080-2*P-2*PAD
+col=LV.get(NIV,VE)
+tint=tuple(int(c+(255-c)*0.78) for c in col)
+htxt='ALERTA '+NIVN[NIV].upper() if NIV else 'SIN ALERTA PARA RESISTENCIA'
+hink=WHITE if NIV in (0,3) else INK
+for ft,lt,fb,lb in ((30,36,22,28),(29,34,21,27),(28,33,20,25),(26,31,19,24),(24,29,18,22),(22,27,16.5,20)):
+    tl=wrap(tit,F(900,ft),IW); bl=wrap(body,F(600,fb),IW)
     if len(tl)==2:  # repartir el título en dos líneas parejas
         ws=tit.split(); best=None
         for k in range(1,len(ws)):
             a_,b_=' '.join(ws[:k]),' '.join(ws[k:])
             wa,wb=tw(a_,F(900,ft)),tw(b_,F(900,ft))
-            if max(wa,wb)<=1080-2*P and (best is None or max(wa,wb)<best[0]): best=(max(wa,wb),[a_,b_])
+            if max(wa,wb)<=IW and (best is None or max(wa,wb)<best[0]): best=(max(wa,wb),[a_,b_])
         if best: tl=best[1]
-    if len(tl)*lt+8+len(bl)*lb<=bottom-ey: break
-for i,l in enumerate(tl): T(P,ey+i*lt,l,F(900,ft),INK)
-for i,l in enumerate(bl): T(P,ey+len(tl)*lt+8+i*lb,l,F(600,fb),INK)
+    hh=len(tl)*lt+6+len(bl)*lb
+    if BAND+2*PAD+hh<=bottom-ey: break
+bh=BAND+2*PAD+hh
+RR((P,ey,1080-P,ey+bh),22,fill=tint)
+RR((P,ey,1080-P,ey+BAND+22),22,fill=col)
+d.rectangle((P*S,(ey+BAND)*S,(1080-P)*S,(ey+BAND+22)*S),fill=tint)
+T(540,ey+BAND/2+1,htxt,F(900,30),hink,'mm')
+ty=ey+BAND+PAD-4
+for i,l in enumerate(tl): T(P+PAD,ty+i*lt,l,F(900,ft),INK)
+for i,l in enumerate(bl): T(P+PAD,ty+len(tl)*lt+6+i*lb,l,F(600,fb),INK)
 # ---------- teléfonos ----------
 cy=1500
 d.rounded_rectangle(((P-8)*S,cy*S,(1080-P+8)*S,(1920+40)*S),radius=36*S,outline=GREEN,width=int(3*S))
@@ -239,6 +259,6 @@ T(bx+82,cy+180,'362 529 9957',F(900,32),GREEN,'lm')
 
 # ---------- pie gris con logo ----------
 import pie_muni
-pie_muni.dibujar(img,d,S,'Fuente: Servicio Meteorológico Nacional  ·  '+EM.pie_txt(E))
+pie_muni.dibujar(img,d,S,EM.pie_txt(E),fuente_smn=True)
 out=img.resize((1080,1920),Image.LANCZOS); out.save(sys.argv[1] if len(sys.argv)>1 else D('flyer','flyer.png'),optimize=True)
 print('ok')
