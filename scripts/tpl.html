@@ -87,6 +87,14 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 .mean div{border-radius:10px;padding:10px;color:#0b1433;font-size:14px}
 .mean b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}
 @media(prefers-reduced-motion:no-preference){.cell,.zone{transition:opacity .15s}}
+.zoomwrap{position:relative;max-width:360px;margin:10px auto}
+.zoomwrap img{cursor:zoom-in}
+.zoombtn{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(20,20,20,.72);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.zoombtn svg{width:16px;height:16px}
+#visor{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:12px}
+#visor.on{display:flex}
+#visor img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;touch-action:pinch-zoom}
+#visorX{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 24px/1 system-ui,sans-serif;cursor:pointer}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -162,12 +170,12 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del __EMI_TXT__. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="share2">Compartir flyer</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth">Compartir los dos flyers</button></div>
 <div class="meta" id="msgPlaca" role="status" style="text-align:center"></div>
-<img src="placa.png?v=__VER__" alt="__PLACA_ALT__" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<div class="zoomwrap"><img id="imgPlaca" src="placa.png?v=__VER__" alt="__PLACA_ALT__" style="width:100%;display:block;border-radius:14px"><button class="zoombtn" type="button" data-zoom="imgPlaca" aria-label="Ver el flyer de alerta en pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pantalla completa</button></div></section>
 <section class="card" id="recos"><h2>Recomendaciones para los días de lluvia (9:16)</h2>
 <p class="meta">Placa aparte con las recomendaciones de la Municipalidad y los teléfonos de Defensa Civil. No depende de la emisión del SMN, así que sirve para cualquier alerta por lluvias o tormentas.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareRecos">Compartir recomendaciones</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth2">Compartir los dos flyers</button></div>
 <div class="meta" id="msgRecos" role="status" style="text-align:center"></div>
-<img src="recomendaciones.png?v=__RVER__" alt="Placa de la Municipalidad de Resistencia: recomendaciones para los días de lluvia, con los teléfonos de ResiBot y de Defensa Civil" style="width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px"></section>
+<div class="zoomwrap"><img id="imgRecos" src="recomendaciones.png?v=__RVER__" alt="Placa de la Municipalidad de Resistencia: recomendaciones para los días de lluvia, con los teléfonos de ResiBot y de Defensa Civil" style="width:100%;display:block;border-radius:14px"><button class="zoombtn" type="button" data-zoom="imgRecos" aria-label="Ver el flyer de recomendaciones en pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pantalla completa</button></div></section>
 <section class="card">
 <h2>Zonas del NEA en esta emisión</h2>
 <div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
@@ -191,6 +199,7 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.
 <p class="derechos"><b>© 2026 Sergio Vich. Todos los derechos reservados.</b> Los derechos intelectuales sobre el desarrollo, la programación, el diseño de esta aplicación y de sus flyers, los textos propios y todo otro contenido original que no tenga derechos registrados a favor de terceros pertenecen a Sergio Vich. Los datos y avisos de alerta son del Servicio Meteorológico Nacional, y los nombres, logos y marcas de la Municipalidad de Resistencia, del SMN y de otras instituciones pertenecen a sus respectivos titulares.</p></footer>
 </main>
+<div id="visor" role="dialog" aria-modal="true" aria-label="Imagen en pantalla completa"><img id="visorImg" alt=""><button id="visorX" type="button" aria-label="Cerrar">✕</button></div>
 <script>
 {
 const G=__GEO__;
@@ -350,6 +359,18 @@ function flyerVis(){
   document.getElementById('shareBoth2').style.display=on?'inline-block':'none';
   document.getElementById('sinAlertaEm').textContent=dt(SENT);
 }
+// visor a pantalla completa para los flyers (usa la pantalla completa del navegador si se puede)
+{const V=document.getElementById('visor'),VI=document.getElementById('visorImg');
+ function abrir(img){VI.src=img.currentSrc||img.src;VI.alt=img.alt;V.classList.add('on');document.body.style.overflow='hidden';
+   try{const r=V.requestFullscreen||V.webkitRequestFullscreen;if(r){const p=r.call(V);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+   document.getElementById('visorX').focus()}
+ function cerrar(){V.classList.remove('on');document.body.style.overflow='';VI.removeAttribute('src');
+   try{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
+ document.querySelectorAll('[data-zoom]').forEach(b=>{const img=document.getElementById(b.dataset.zoom);b.addEventListener('click',()=>abrir(img));img.addEventListener('click',()=>abrir(img))});
+ document.getElementById('visorX').addEventListener('click',cerrar);
+ V.addEventListener('click',e=>{if(e.target===V)cerrar()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.classList.contains('on'))cerrar()});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&V.classList.contains('on'))cerrar()});}
 function all(){status();franjas();avisos();table();draw();flyerVis()}
 all();
 setInterval(()=>{status();franjas();avisos();flyerVis();if(sel===null)draw()},60000);
