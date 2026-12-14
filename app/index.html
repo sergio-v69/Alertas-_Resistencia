@@ -36,7 +36,7 @@ header.top h1{font-size:clamp(24px,4vw,34px)}
 .meta{font-size:14px;color:var(--mut)}
 .meta b{color:var(--ink)}
 .mapbox{position:relative;padding:10px}
-.mapbox svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:manipulation}
+#map{display:block;width:100%;height:auto;max-height:70vh;touch-action:manipulation}
 .maphead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:4px 6px 8px}
 .maphead h3{font-size:18px}
 .mbtns{display:flex;flex-wrap:wrap;gap:8px}
@@ -44,7 +44,7 @@ header.top h1{font-size:clamp(24px,4vw,34px)}
 #lmap.sin{background:#c9dde8}
 .mapbox.full{position:fixed;inset:0;z-index:1000;border-radius:0;display:flex;flex-direction:column;padding:8px 10px;background:var(--bg2)}
 .mapbox.full #lmap{flex:1;height:auto;min-height:0}
-.mapbox.full svg{flex:1;max-height:none;min-height:0}
+.mapbox.full #map{flex:1;max-height:none;min-height:0}
 .mapbox.full .zinfo{min-height:0;max-height:22vh;overflow:auto}
 .leaflet-popup-content{color:#0b1433;font:14px/1.45 "Red Hat Text",sans-serif;margin:10px 14px}
 .leaflet-popup-content b{font-family:"Red Hat Display",sans-serif}
