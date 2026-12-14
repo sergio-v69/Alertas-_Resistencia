@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertas SMN Resistencia</title>
-<meta name="claude:search" content="Tablero de alertas meteorológicas oficiales del SMN para Resistencia y el Gran Resistencia (Chaco). Muestra el nivel de alerta actual con su significado, un mapa del NEA con las zonas bajo alerta, la barra de franjas horarias de los próximos días y el texto oficial con sus recomendaciones. Fondo azul noche con colores de alerta amarillo, naranja y rojo; parecido a la app del SMN o a un panel de Defensa Civil.">
+<meta name="claude:search" content="Tablero de alertas meteorológicas oficiales del SMN para Resistencia y el Gran Resistencia (Chaco). Muestra el nivel de alerta actual con su significado, un mapa interactivo del NEA con calles, departamentos y las zonas bajo alerta, que se puede ver en pantalla completa, la barra de franjas horarias de los próximos días y el texto oficial con sus recomendaciones. Fondo azul noche con colores de alerta amarillo, naranja y rojo; parecido a la app del SMN o a un panel de Defensa Civil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 <style>
 :root{color-scheme:dark;--bg:#0b1433;--bg2:#121d45;--bg3:#1a2656;--ink:#eef1fb;--mut:#a9b2d6;--line:#2c3a73;--ve:#3ccf8e;--am:#f7e463;--na:#f59a23;--ro:#e8452c;--gr:#4a557f;--acc:#4fc1c6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -37,6 +38,21 @@ header.top h1{font-size:clamp(24px,4vw,34px)}
 .mapbox svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:manipulation}
 .maphead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:4px 6px 8px}
 .maphead h3{font-size:18px}
+.mbtns{display:flex;flex-wrap:wrap;gap:8px}
+#lmap{height:min(64vh,540px);min-height:340px;border-radius:10px;background:#d4e4ec;z-index:0;font:14px/1.4 "Red Hat Text",sans-serif}
+#lmap.sin{background:#c9dde8}
+.mapbox.full{position:fixed;inset:0;z-index:1000;border-radius:0;display:flex;flex-direction:column;padding:8px 10px;background:var(--bg2)}
+.mapbox.full #lmap{flex:1;height:auto;min-height:0}
+.mapbox.full svg{flex:1;max-height:none;min-height:0}
+.mapbox.full .zinfo{min-height:0;max-height:22vh;overflow:auto}
+.leaflet-popup-content{color:#0b1433;font:14px/1.45 "Red Hat Text",sans-serif;margin:10px 14px}
+.leaflet-popup-content b{font-family:"Red Hat Display",sans-serif}
+.leaflet-container a.leaflet-popup-close-button{width:30px;height:30px;font-size:22px}
+.leaflet-bar a{width:36px;height:36px;line-height:36px}
+.mlab{color:#4c5a7a;font:800 12px "Red Hat Display",sans-serif;letter-spacing:.4px;white-space:nowrap;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.mlab.pt{color:#0b1433;font-size:13px;text-align:left}
+.mlab.sf{color:#00893a;font-size:13px}
+.lchip{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:13px;color:#0b1433;margin:2px 0}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,a:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -121,11 +137,12 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <div id="shareMsg" class="meta" role="status"></div>
 </div>
 
-<div class="card mapbox">
-<div class="maphead"><h3 id="mapT">Zonas bajo alerta</h3><button id="zoom" aria-pressed="false">Acercar al Gran Resistencia</button></div>
+<div class="card mapbox" id="mapbox">
+<div class="maphead"><h3 id="mapT">Zonas bajo alerta</h3><div class="mbtns"><button id="zoom" aria-pressed="false">Acercar al Gran Resistencia</button><button id="mapFull" aria-pressed="false">Pantalla completa</button></div></div>
+<div id="lmap" hidden role="region" aria-label="Mapa interactivo con calles, departamentos y zonas bajo alerta del SMN"></div>
 <svg id="map" role="img" aria-label="Mapa del NEA con las zonas bajo alerta del SMN"></svg>
-<div class="legend"><span><i class="sw" style="background:var(--am)"></i>Amarillo</span><span><i class="sw" style="background:var(--na)"></i>Naranja</span><span><i class="sw" style="background:var(--ro)"></i>Rojo</span><span><i class="sw" style="border:1px dashed #fff"></i>Zona de Resistencia</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--na) 0 2px,transparent 2px 4px)"></i>Aviso a corto plazo</span></div>
-<div class="zinfo meta" id="zinfo">Tocá una zona del mapa para ver su vigencia.</div>
+<div class="legend"><span><i class="sw" style="background:var(--am)"></i>Amarillo</span><span><i class="sw" style="background:var(--na)"></i>Naranja</span><span><i class="sw" style="background:var(--ro)"></i>Rojo</span><span><i class="sw" style="border:2px dashed var(--ink)"></i>Zona de Resistencia</span><span><i class="sw" style="border:2px solid #00a84a"></i>Dpto. San Fernando</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--na) 0 2px,transparent 2px 4px)"></i>Aviso a corto plazo</span></div>
+<div class="zinfo meta" id="zinfo">Tocá una zona o un departamento del mapa para ver su vigencia.</div>
 </div>
 </div>
 
@@ -201,6 +218,7 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <p class="derechos"><b>© 2026 Sergio Vich. Todos los derechos reservados.</b> Los derechos intelectuales sobre el desarrollo, la programación, el diseño de esta aplicación y de sus flyers, los textos propios y todo otro contenido original que no tenga derechos registrados a favor de terceros pertenecen a Sergio Vich. Los datos y avisos de alerta son del Servicio Meteorológico Nacional, y los nombres, logos y marcas de la Municipalidad de Resistencia, del SMN y de otras instituciones pertenecen a sus respectivos titulares.</p></footer>
 </main>
 <div id="visor" role="dialog" aria-modal="true" aria-label="Imagen en pantalla completa"><img id="visorImg" alt=""><button id="visorX" type="button" aria-label="Cerrar">✕</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
 <script>
 {
 const G=__GEO__;
@@ -233,6 +251,8 @@ const RES=G.pts['Resistencia'];
 function draw(){
   const t=sel?cells[sel]:null, now=Date.now();
   const a=t?t.a:now,b=t?t.b:now+1;
+  document.getElementById('mapT').textContent=t?`Zonas con alerta: ${DN[dayD(t.d).getUTCDay()]} ${dayD(t.d).getUTCDate()} · ${FR[t.i].toLowerCase()}`:'Zonas con alerta ahora';
+  if(LM){LM.update(a,b);return}
   svg.setAttribute('viewBox',zoom?`${RES[0]-16} ${RES[1]-11} 32 22`:`0 0 ${VW} ${VH}`);
   let h='<defs><pattern id="hat" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.8" height="1.6" fill="#f59a23"/></pattern></defs>';
   h+=G.prov.map(p=>`<path class="prov${p.n==='Chaco'?' f':''}" d="${p.d}"><title>${esc(p.n)}</title></path>`).join('');
@@ -253,15 +273,76 @@ function draw(){
   h+=pts.map(n=>{const [x,y]=G.pts[n];const o=off[n]||[2,1.2];const anc=o[0]<0?'end':'start';const lab=(!zoom&&n==='Resistencia')?'Resistencia (AMGR)':n;
     return `<circle class="pt" cx="${x}" cy="${y}" r="${(n==='Resistencia'?1.5:1)*s}"/><text class="ptl" style="font-size:${fs}px;stroke-width:${zoom?.3:.9}px" x="${x+o[0]*s}" y="${y+o[1]*s}" text-anchor="${anc}">${esc(lab)}</text>`}).join('');
   svg.innerHTML=h;
-  document.getElementById('mapT').textContent=t?`Zonas con alerta: ${DN[dayD(t.d).getUTCDay()]} ${dayD(t.d).getUTCDate()} · ${FR[t.i].toLowerCase()}`:'Zonas con alerta ahora';
 }
+// Mapa interactivo (Leaflet, código abierto) con calles de OpenStreetMap; si no carga, queda el mapa dibujado
+const LM=(()=>{try{
+  if(!window.L)return null;
+  const el=document.getElementById('lmap');
+  const KK=1304.78,R2D=180/Math.PI,MM=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)),M0=MM(-21.781);
+  const inv=(x,y)=>{x+=G.x0;y+=G.y0;return [(2*Math.atan(Math.exp(M0-y/KK))-Math.PI/2)*R2D,(x-273.1)/KK*R2D-73.577]};
+  const rings=d=>(String(d).match(/M[^MZ]*/g)||[]).map(s=>s.slice(1).split('L').map(q=>{const v=q.trim().split(/[\s,]+/).map(Number);return inv(v[0],v[1])}));
+  el.hidden=false;svg.style.display='none';
+  const HEX=['#3ccf8e','#f2d51b','#f59a23','#e8452c'],EDGE=['#1e7a52','#9a8500','#a85d00','#8e1f10'];
+  const map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5,minZoom:5,maxZoom:17,tap:true});
+  const NEA=L.latLngBounds([inv(0,0),inv(VW,VH)]);
+  map.fitBounds(NEA.pad(-.05));
+  const prov=L.layerGroup().addTo(map), deps=L.layerGroup().addTo(map), zl_=L.layerGroup().addTo(map), top=L.layerGroup().addTo(map), labs=L.layerGroup();
+  const provL=G.prov.map(p=>L.polygon(rings(p.d),{interactive:false,color:'#5d6a8f',weight:1.3,opacity:.8,fill:true,fillColor:p.n==='Chaco'?'#efe9d6':'#f6f3ea',fillOpacity:0}).addTo(prov));
+  // zona -> departamentos que incluye
+  const depZ={};Object.entries(G.zones).forEach(([z,Z])=>Z.deps.forEach(d=>(depZ[d]=depZ[d]||[]).push(z)));
+  let A=Date.now(),Bt=A+1,selL=null;
+  const levelsFor=zs=>items.filter(i=>zs.includes(i.z)&&i.a<Bt&&i.b>A);
+  const chips=its=>its.length?its.map(i=>`<span class="lchip" style="background:${HEX[i.l]}">${esc(LV[i.l].n)}</span> ${esc(i.ev)}: ${esc(dt(i.a))} a ${esc(dt(i.b-1000))}`).join('<br>'):'<span class="lchip" style="background:#3ccf8e">Sin alerta</span> en el momento elegido';
+  const depStyle={color:'#7b7f9e',weight:.8,opacity:.75,fill:true,fillColor:'#fff',fillOpacity:0};
+  [['chaco','Chaco'],['ctes','Corrientes']].forEach(([k,pv])=>G[k].forEach(p=>{
+    const key=`${p.n} (${pv})`;
+    L.polygon(rings(p.d),depStyle).addTo(deps).on('mouseover',e=>e.target.setStyle({fillOpacity:.18,fillColor:'#0b1433'})).on('mouseout',e=>e.target.setStyle({fillOpacity:0}))
+     .bindPopup(()=>`<b>Dpto. ${esc(p.n)}</b> · ${pv}<br>${chips(levelsFor(depZ[key]||[]))}`);
+  }));
+  const sf=G.chaco.find(p=>p.n==='San Fernando');
+  if(sf){const r=rings(sf.d);L.polygon(r,{interactive:false,color:'#fff',weight:6,opacity:.9,fill:false}).addTo(top);L.polygon(r,{interactive:false,color:'#00a84a',weight:3,fill:false}).addTo(top);}
+  RESZ.forEach(z=>{if(G.zones[z])L.polygon(rings(G.zones[z].d),{interactive:false,color:'#0b1433',weight:2,dashArray:'7 5',fill:false}).addTo(top)});
+  const PTS=['Resistencia','Barranqueras','Fontana','Puerto Vilelas','Corrientes','Formosa','Pcia. R. Sáenz Peña','Reconquista','Goya'];
+  PTS.forEach(n=>{const [x,y]=G.pts[n];L.circleMarker(inv(x,y),{radius:n==='Resistencia'?6:4,color:'#0b1433',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(top)});
+  // etiquetas propias solo si no hay calles de fondo (en la copia de Claude no se pueden cargar)
+  Object.entries(G.labs).forEach(([n,[x,y]])=>L.marker(inv(x,y),{interactive:false,keyboard:false,icon:L.divIcon({className:'mlab',html:esc(n),iconSize:[140,16],iconAnchor:[70,8]})}).addTo(labs));
+  ['Resistencia','Corrientes','Formosa','Pcia. R. Sáenz Peña','Reconquista','Goya'].forEach(n=>{const [x,y]=G.pts[n];L.marker(inv(x,y),{interactive:false,keyboard:false,icon:L.divIcon({className:'mlab pt',html:esc(n),iconSize:[150,16],iconAnchor:[-8,8]})}).addTo(labs)});
+  if(sf){const c=L.polygon(rings(sf.d)).getBounds().getCenter();L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'mlab sf',html:'Dpto. San Fernando',iconSize:[150,16],iconAnchor:[75,-14]})}).addTo(labs)}
+  let ok=false,fails=0,decided=false;
+  const sinCalles=()=>{if(ok||decided)return;decided=true;map.removeLayer(tiles);el.classList.add('sin');provL.forEach(p=>p.setStyle({fillOpacity:1}));labs.addTo(map)};
+  const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a> · Alertas: SMN'})
+    .on('tileload',()=>{ok=true;decided=true}).on('tileerror',()=>{if(++fails>3)sinCalles()}).addTo(map);
+  setTimeout(sinCalles,4000);
+  function zoneClick(z,e){selZone=z;zinfo(z);upd();L.popup().setLatLng(e.latlng).setContent(`<b>${esc(NAMES[z]||z)}</b><br>${chips(levelsFor([z]))}`).openOn(map)}
+  function upd(){
+    zl_.clearLayers();
+    const zs=Object.keys(G.zones).concat(items.filter(i=>i.pd).map(i=>i.z)),seen=new Set();
+    for(const z of zs){if(seen.has(z))continue;seen.add(z);
+      const l=zl(z,A,Bt);if(!l)continue;
+      const d=G.zones[z]?G.zones[z].d:items.find(i=>i.z===z).pd, s=selZone===z;
+      L.polygon(rings(d),{color:s?'#0b1433':EDGE[l],weight:s?3:1.5,fillColor:HEX[l],fillOpacity:s?.62:.48}).on('click',e=>{L.DomEvent.stopPropagation(e);zoneClick(z,e)}).addTo(zl_);}
+    for(const av of AVISOS)if(av.a<Bt&&av.b>A)L.polygon(rings(av.d),{color:'#d9730a',weight:2,dashArray:'4 4',fillColor:'#f59a23',fillOpacity:.25}).bindPopup(`<b>${esc(av.t)}</b><br>${esc(av.area)}<br>Vence ${esc(dt(av.b))}`).addTo(zl_);
+  }
+  return {map,update(a,b){A=a;Bt=b;upd()},view(z){z?map.flyTo(inv(...G.pts['Resistencia']),10.5,{duration:.8}):map.flyToBounds(NEA.pad(-.05),{duration:.8})}};
+}catch(e){console.error(e);document.getElementById('lmap').hidden=true;svg.style.display='';return null}})();
 svg.addEventListener('click',e=>{const p=e.target.closest('[data-z]');if(!p)return;selZone=p.dataset.z;zinfo(selZone);draw()});
 function zinfo(z){
   const its=items.filter(i=>i.z===z), Z=G.zones[z];
   const dep=Z&&Z.deps.length?'Departamentos: '+Z.deps.map(d=>d.replace(/ \((Chaco|Corrientes)\)/,'')).join(', ')+'. ':'';
   document.getElementById('zinfo').innerHTML=`<b style="color:var(--ink)">${esc(NAMES[z]||z)}</b><br>${esc(dep)}${its.map(i=>`${esc(i.ev)} ${esc(LV[i.l].n.toLowerCase())}: ${esc(dt(i.a))} a ${esc(dt(i.b-1000))}`).join('<br>')}`;
 }
-document.getElementById('zoom').addEventListener('click',e=>{zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom);e.currentTarget.textContent=zoom?'Ver todo el NEA':'Acercar al Gran Resistencia';draw()});
+document.getElementById('zoom').addEventListener('click',e=>{zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom);e.currentTarget.textContent=zoom?'Ver todo el NEA':'Acercar al Gran Resistencia';if(LM)LM.view(zoom);else draw()});
+// mapa a pantalla completa
+{const MB=document.getElementById('mapbox'),FB=document.getElementById('mapFull');
+ const fit=()=>{if(LM){LM.map.invalidateSize();setTimeout(()=>LM.map.invalidateSize(),250)}};
+ function full(on){MB.classList.toggle('full',on);FB.setAttribute('aria-pressed',on);FB.textContent=on?'Salir de pantalla completa':'Pantalla completa';document.body.style.overflow=on?'hidden':'';
+   if(LM)LM.map.scrollWheelZoom[on?'enable':'disable']();fit()}
+ FB.addEventListener('click',()=>{const on=!MB.classList.contains('full');
+   if(on){full(true);try{const r=MB.requestFullscreen||MB.webkitRequestFullscreen;if(r){const p=r.call(MB);if(p&&p.then)p.then(fit,()=>{})}}catch(e){}}
+   else{try{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}full(false)}});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&MB.classList.contains('full'))full(false);else fit()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MB.classList.contains('full'))full(false)});}
 function franjas(){
   const now=Date.now();
   document.getElementById('days').innerHTML=DAYS.map(d=>{
