@@ -8,7 +8,7 @@ App web y flyer vertical (9:16) de la Subsecretaría de Asuntos Hídricos de la 
 - Dibuja un mapa del NEA con las zonas bajo alerta y la zona de Resistencia marcada.
 - Muestra la barra de franjas horarias (madrugada, mañana, tarde y noche) de los próximos días, calculada con el reloj del dispositivo.
 - Incluye el texto oficial de la alerta, la tabla de zonas del NEA y los avisos a corto plazo.
-- Permite cargar un archivo CAP (XML) del SMN para sumar una emisión nueva al mapa y a las franjas. Se procesa en el navegador y no se envía a ningún lado.
+- La copia de administración (`app/index.html`, la que se abre en Claude) permite cargar un archivo CAP (XML) del SMN para sumar una emisión nueva al mapa y a las franjas. Se procesa en el navegador y no se envía a ningún lado. Esa sección no se publica en GitHub Pages: `scripts/build.py` quita todo lo marcado entre `<!--ADMIN-->` y `<!--/ADMIN-->` al armar `docs/`.
 - Tiene botones para compartir el flyer de alerta, el flyer de recomendaciones para los días de lluvia, o los dos juntos (menú de compartir del teléfono, con descarga de respaldo).
 
 ## Instalar en el teléfono
@@ -63,3 +63,7 @@ python3 scripts/build.py
 - La fuente oficial siempre es https://www.smn.gob.ar/alertas.
 
 La tipografía Nunito (assets/fonts) se distribuye bajo la licencia SIL Open Font License 1.1.
+
+## Derechos
+
+© 2026 Sergio Vich. Todos los derechos reservados. Los derechos intelectuales sobre el desarrollo, la programación, el diseño de la aplicación y de sus flyers, los textos propios y todo otro contenido original que no tenga derechos registrados a favor de terceros pertenecen a Sergio Vich. Los datos y avisos de alerta son del Servicio Meteorológico Nacional, y los nombres, logos y marcas de la Municipalidad de Resistencia, del SMN y de otras instituciones pertenecen a sus respectivos titulares.

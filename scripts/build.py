@@ -166,6 +166,10 @@ SW=('<script>if("serviceWorker" in navigator){addEventListener("load",function()
  'navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>')
 assert '</head>' in html and '</body>' in html
 docs=html.replace('</head>',HEAD+'</head>',1).replace('</body>',SW+'</body>',1)
+# la carga manual de emisiones queda solo en la copia de administración (app/), no en el sitio público
+import re as _re
+docs=_re.sub(r'<!--ADMIN-->.*?<!--/ADMIN-->','',docs,flags=_re.S)
+assert 'Cargar una emisión nueva' not in docs
 D=os.path.join(B,'docs'); os.makedirs(D,exist_ok=True)
 open(os.path.join(D,'index.html'),'w',encoding='utf-8').write(docs)
 shutil.copy(os.path.join(B,'app','placa.png'),os.path.join(D,'placa.png'))

@@ -81,6 +81,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px
 input[type=checkbox]{width:20px;height:20px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
+footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 .mean{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:600px){.mean{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 .mean div{border-radius:10px;padding:10px;color:#0b1433;font-size:14px}
@@ -106,7 +107,7 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <div id="updBox" class="updbox" hidden>
 <p><b>Datos cargados:</b> emisión del SMN del <span id="updEm"></span>. La franja actual y el nivel de ahora se recalcularon con el reloj de tu dispositivo.</p>
 <p id="updAuto" hidden></p><p class="onlyStatic">Esta copia no lee el sitio del SMN por su cuenta. La versión instalable, en <a href="https://sergio-v69.github.io/Alertas-_Resistencia/" target="_blank" rel="noopener">sergio-v69.github.io/Alertas-_Resistencia</a>, se actualiza sola dos veces por día. Para comparar, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>; si hay una emisión más reciente, podés cargar el archivo oficial abajo.<span class="onlyClaude"> También podés pedirme en Claude que actualice esta copia.</span></p>
-<button class="btn" id="goImp" type="button">Cargar un archivo del SMN</button>
+<!--ADMIN--><button class="btn" id="goImp" type="button">Cargar un archivo del SMN</button><!--/ADMIN-->
 </div>
 <div id="shareMsg" class="meta" role="status"></div>
 </div>
@@ -170,22 +171,23 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 8px}
 <div class="scroll"><table class="stack" id="ztab"><thead><tr><th>Zona</th><th>Fenómeno y nivel</th><th>Vigencia (hora argentina)</th></tr></thead><tbody></tbody></table></div>
 </section>
 
-<section class="card">
+<!--ADMIN--><section class="card">
 <h2>Cargar una emisión nueva</h2>
 <p class="meta">Esta página no puede consultar el SMN por su cuenta. Para actualizarla a mano, descargá desde el <a href="https://ssl.smn.gob.ar/CAP/AR.php">feed CAP del SMN</a> los archivos XML de tormentas (o de otro fenómeno) y soltalos acá. Se procesan en tu navegador, no se envían a ningún lado, y se suman al mapa y a las franjas.</p>
 <div class="drop" id="drop"><p style="margin:0 0 10px">Soltá aquí uno o más archivos CAP (.xml)</p><input type="file" id="file" accept=".xml,text/xml,application/xml" multiple></div>
 <details style="margin-top:10px"><summary>O pegá el texto XML</summary><textarea id="paste" placeholder="&lt;alert xmlns=&quot;urn:oasis:names:tc:emergency:cap:1.2&quot;&gt; …"></textarea><button id="pasteBtn">Procesar texto</button></details>
 <label class="chk"><input type="checkbox" id="utc" checked>Leer las horas del CAP como hora UTC (ver nota)</label>
 <div id="imp" class="meta"></div>
-</section>
+</section><!--/ADMIN-->
 
 <section class="card meta">
 <h2 style="color:var(--ink)">Sobre estos datos</h2>
 <p>Todos los datos de alerta salen del feed oficial CAP del SMN (<a href="https://ssl.smn.gob.ar/CAP/AR.php">ssl.smn.gob.ar/CAP/AR.php</a>) y de su feed de avisos a corto plazo. Los niveles siguen la severidad del CAP: moderada es amarillo, severa es naranja y extrema es rojo. La página calcula con el reloj de tu dispositivo cuál es la franja actual.</p>
-<p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero se comportan como hora UTC (los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h de la app del SMN). Por eso se les restan 3 horas. Si al cargar un archivo a mano las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.</p>
+<p><b>Horarios.</b> Los archivos del SMN escriben sus horas con la marca −03:00, pero se comportan como hora UTC (los cortes de 21, 03, 09 y 15 h coinciden con las franjas de 18, 0, 6 y 12 h de la app del SMN). Por eso se les restan 3 horas.<!--ADMIN--> Si al cargar un archivo a mano las horas no coinciden con smn.gob.ar/alertas, desmarcá la casilla de arriba.<!--/ADMIN--></p>
 <p><b>Actualización automática.</b> En la versión instalable (GitHub Pages), una tarea programada lee el feed oficial todos los días desde las 6:47 h hasta las 9:47 h y desde las 18:47 h hasta las 21:47 h, cada media hora u hora, y vuelve a publicar la app y el flyer de alerta. Si el SMN no emitió nada nuevo o el feed no se pudo leer, queda la última emisión válida con su hora. Ante cualquier duda, manda lo que diga <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
 </section>
-<footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.</footer>
+<footer>Herramienta de consulta para la Subsecretaría de Asuntos Hídricos, Municipalidad de Resistencia. No reemplaza los canales oficiales del SMN ni de Defensa Civil.
+<p class="derechos"><b>© 2026 Sergio Vich. Todos los derechos reservados.</b> Los derechos intelectuales sobre el desarrollo, la programación, el diseño de esta aplicación y de sus flyers, los textos propios y todo otro contenido original que no tenga derechos registrados a favor de terceros pertenecen a Sergio Vich. Los datos y avisos de alerta son del Servicio Meteorológico Nacional, y los nombres, logos y marcas de la Municipalidad de Resistencia, del SMN y de otras instituciones pertenecen a sus respectivos titulares.</p></footer>
 </main>
 <script>
 {
@@ -310,7 +312,7 @@ function parseCAP(txt,name){
   const out=[];const g=(el,t)=>{const x=el.getElementsByTagNameNS('*',t)[0];return x?x.textContent.trim():''};
   for(const info of doc.getElementsByTagNameNS('*','info')){
     const sev=SEV[g(info,'severity')]||0, ev=g(info,'event')||g(info,'headline')||'Alerta';
-    const tm=s=>{if(!s)return NaN;return document.getElementById('utc').checked?Date.parse(s.slice(0,19)+'Z'):Date.parse(s)};
+    const tm=s=>{if(!s)return NaN;const u=document.getElementById('utc');return (!u||u.checked)?Date.parse(s.slice(0,19)+'Z'):Date.parse(s)};
     const a=tm(g(info,'onset')||g(info,'effective')),b=tm(g(info,'expires'));
     for(const area of info.getElementsByTagNameNS('*','area')){
       for(const pg of area.getElementsByTagNameNS('*','polygon')){
@@ -329,12 +331,14 @@ function parseCAP(txt,name){
 }
 function addTexts(list){imported=true;const r=list.map(([t,n])=>parseCAP(t,n));document.getElementById('imp').innerHTML=r.map(x=>'<div>'+esc(x)+'</div>').join('')+document.getElementById('imp').innerHTML;all()}
 async function files(fl){const arr=[];for(const f of fl)arr.push([await f.text(),f.name]);addTexts(arr)}
-document.getElementById('file').addEventListener('change',e=>files(e.target.files));
 const dr=document.getElementById('drop');
+if(dr){  // la carga manual solo existe en la copia de administración (no en GitHub Pages)
+document.getElementById('file').addEventListener('change',e=>files(e.target.files));
 dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')});
 dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
 dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');files(e.dataTransfer.files)});
 document.getElementById('pasteBtn').addEventListener('click',()=>{const t=document.getElementById('paste').value;if(t.trim())addTexts([[t,'Texto pegado']])});
+}
 function all(){status();franjas();avisos();table();draw()}
 all();
 setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
@@ -354,7 +358,7 @@ document.getElementById('upd').addEventListener('click',async()=>{
       ua.textContent='Ya tenés la última emisión publicada. La página la vuelve a buscar en el SMN todos los días después de las 6:30 y de las 18:30 h.';}
     catch(e){ua.textContent='No pude revisar si hay una emisión nueva. Probá de nuevo en un rato.'}}
   all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
-document.getElementById('goImp').addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));
+{const g=document.getElementById('goImp');if(g)g.addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));}
 async function getBlob(k){if(!FLY[k].blob){const r=await fetch(FLY[k].src);if(!r.ok)throw new Error('http');FLY[k].blob=await r.blob()}return FLY[k].blob}
 async function doShare(keys,msg){
   const note=(imported&&keys.includes('alerta'))?' El flyer de alerta muestra la emisión del '+dt(SENT)+', no los archivos que cargaste.':'';
