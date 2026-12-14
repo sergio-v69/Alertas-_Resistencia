@@ -156,6 +156,8 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 </section>
 </div>
 
+<section class="card" id="sinAlerta" style="display:none"><h2>Sin alerta vigente para Resistencia</h2>
+<p class="meta" style="margin:0">El SMN no tiene alertas vigentes para Resistencia, Barranqueras, Fontana y Puerto Vilelas (emisión del <span id="sinAlertaEm"></span>), por eso no se muestra el flyer de alerta. Vuelve a aparecer solo cuando el SMN emita una alerta para la zona. Ante cualquier duda, consultá <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>.</p></section>
 <section class="card" id="placa"><h2>Placa para redes (9:16)</h2>
 <p class="meta">Imagen vertical de 1080 x 1920 con el estilo de la comunicación oficial de la Municipalidad de Resistencia y la emisión del SMN del lunes 14/12 a las 12:03 h. El botón abre el menú de compartir del teléfono; si tu navegador no lo permite, te ofrece guardar la imagen. También podés mantenerla apretada o hacer clic derecho y elegir guardar imagen.</p>
 <div style="text-align:center"><button class="btn pri" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="share2">Compartir flyer</button><button class="btn" type="button" style="display:inline-block;margin:6px 4px;min-height:46px;font-weight:700" id="shareBoth">Compartir los dos flyers</button></div>
@@ -332,9 +334,18 @@ dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
 dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');files(e.dataTransfer.files)});
 document.getElementById('pasteBtn').addEventListener('click',()=>{const t=document.getElementById('paste').value;if(t.trim())addTexts([[t,'Texto pegado']])});
 }
-function all(){status();franjas();avisos();table();draw()}
+// En GitHub Pages el flyer de alerta solo se muestra si queda alguna alerta vigente para Resistencia
+function flyerVis(){
+  if(!AUTO)return;
+  const on=resItems().some(i=>i.b>Date.now());
+  document.getElementById('placa').style.display=on?'':'none';
+  document.getElementById('sinAlerta').style.display=on?'none':'';
+  document.getElementById('shareBoth2').style.display=on?'inline-block':'none';
+  document.getElementById('sinAlertaEm').textContent=dt(SENT);
+}
+function all(){status();franjas();avisos();table();draw();flyerVis()}
 all();
-setInterval(()=>{status();franjas();avisos();if(sel===null)draw()},60000);
+setInterval(()=>{status();franjas();avisos();flyerVis();if(sel===null)draw()},60000);
 // --- botones actualizar y compartir ---
 const SHARE_TXT=E.share;
 if(AUTO)document.querySelectorAll('.onlyClaude,.onlyStatic').forEach(e=>e.remove());
