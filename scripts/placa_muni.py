@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 import emision as EM
 E=EM.cargar(); RS=EM.resumen(E)
 CROP=(-63.3,-55.5,-23.8,-30.2)
-ITEMS=[(i['z'],i['a'],i['b'],i['l']) for i in E['_items'] if i['b']>E['_sent']]
+ITEMS=[(i['z'],i['a'],i['b'],i['l']) for i in E['_items'] if i['b']>E['_ref']]
 S=2; W,H=1080*S,1920*S
 WHITE=(255,255,255); INK=(30,30,30); MUT=(95,95,95); GREEN=(0,137,58); GREY=(230,230,230); DGREY=(67,64,65)
 AM=(255,208,52); NA=(255,161,48); RO=(230,60,45); VE=(0,137,58)
@@ -68,8 +68,8 @@ else:
 # ---------- vigencia ----------
 vy=398
 if NIV:
-    T(P,vy,EM.cuando(RS['desde'],RS['sent'],'Desde'),F(900,44),INK)
-    T(P,vy+54,EM.cuando(RS['hasta'],RS['sent'],'hasta'),F(900,44),INK)
+    T(P,vy,EM.cuando(RS['desde'],RS['ref'],'Desde'),F(900,44),INK)
+    T(P,vy+54,EM.cuando(RS['hasta'],RS['ref'],'hasta'),F(900,44),INK)
 else:
     T(P,vy,'No hay alertas vigentes',F(900,44),INK)
     T(P,vy+54,EM.pie_txt(E),F(900,44),INK)
@@ -131,8 +131,9 @@ img.paste(lay,(0,0),mask); d=ImageDraw.Draw(img)
 RR((mx,my,mx+mw,my+mh),28,outline=(200,200,200),width=int(2*S))
 # chips
 f=F(800,23); cy=my+14
+ACTUAL=RS['ref']-RS['sent']>EM.timedelta(minutes=30)  # flyer armado bastante después de la emisión
 if ITEMS:
-    t='Nivel máximo de esta emisión'
+    t=f"Alertas vigentes a las {EM.hora(RS['ref'])}" if ACTUAL else 'Nivel máximo de esta emisión'
 else: t='Sin zonas con alerta en el NEA'
 RR((mx+14,cy,mx+14+tw(t,f)+28,cy+38),12,fill=WHITE); T(mx+28,cy+19,t,f,INK,'lm')
 def periodo(l):
@@ -187,7 +188,7 @@ def wrap(t,f,mw):
         else: cur=(cur+' '+wd).strip()
     if cur: out.append(cur)
     return out
-desc=E.get('desc','').strip()
+desc=EM.desc_vigente(E,RS).strip()
 if NIV and desc:
     sen=_re.split(r'(?<=\.)\s+',desc,maxsplit=1)
     tit=_re.sub(r'^(El|La|Las|Los) (área|zona|zonas|áreas) (será|serán|estará|estarán) afectad[ao]s? por ','Se esperan ',sen[0])

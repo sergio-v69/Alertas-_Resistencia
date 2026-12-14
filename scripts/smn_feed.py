@@ -189,6 +189,7 @@ def leer(now=None, fetch=get):
          'res': [ren[h] for h in res],
          'items': sorted(([ren[i[0]]] + i[1:] for i in items), key=lambda r: (r[0], r[1])),
          'desc': descs[max(descs)] if descs else '',
+         'descs': {f'{l}|{ev}': d for (l, ev), d in sorted(descs.items())},
          'avisos': leer_avisos(fetch, clock, now)}
     return E
 
@@ -240,9 +241,20 @@ def main():
     if os.path.exists(EM.RUTA):
         old = json.load(open(EM.RUTA, encoding='utf-8'))
     same = old and old.get('id') == E['id'] or (old and E.get('sin_alertas') and old.get('sin_alertas'))
-    if same and not force:
-        print('Sin cambios: la emisión', old.get('id'), 'ya está publicada.')
-        salida('changed', 'false'); return
+    if same:
+        # Misma emisión: igual se rehace el flyer si por la hora cambió lo que rige
+        # (por ejemplo, terminó un tramo naranja y queda amarillo).
+        V = dict(E); V['armado'] = EM.Z(now)  # datos recién leídos del feed, con la misma emisión
+        nueva = EM.clave_vigente(EM.preparar(dict(V)))
+        if nueva == old.get('vigente') and not force:
+            print('Sin cambios: la emisión', old.get('id'), 'ya está publicada y lo que rige no cambió.')
+            salida('changed', 'false'); return
+        V['vigente'] = nueva
+        json.dump(V, open(EM.RUTA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('Misma emisión', old.get('id'), '· se rehace el flyer con lo que rige a las', EM.hora(now), nueva)
+        salida('changed', 'true'); return
+    E['armado'] = EM.Z(now)
+    E['vigente'] = EM.clave_vigente(EM.preparar(dict(E)))
     json.dump(E, open(EM.RUTA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('Nueva emisión', E['id'], 'enviada', E['sent'], '·', len(E['items']), 'tramos,', len(E['zones']), 'zonas, Resistencia:', E['res'])
     salida('changed', 'true')

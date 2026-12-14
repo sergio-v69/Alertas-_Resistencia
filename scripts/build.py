@@ -113,8 +113,8 @@ emo=next((v for k,v in EMO.items() if k in evs),'⚠️')
 LOC='Resistencia, Barranqueras, Fontana y Puerto Vilelas'
 FIRMA='🏛️ *Subsecretaría de Asuntos Hídricos - Municipalidad de Resistencia*'
 if niv:
-    desde=EM.cuando(R['desde'],R['sent'],'Desde').replace('Desde hoy ','Desde el ').replace('Desde mañana ','Desde el ')
-    hasta=EM.cuando(R['hasta'],R['sent'],'hasta').replace('hasta hoy ','hasta el ').replace('hasta mañana ','hasta el ')
+    desde=EM.cuando(R['desde'],R['ref'],'Desde').replace('Desde hoy ','Desde el ').replace('Desde mañana ','Desde el ')
+    hasta=EM.cuando(R['hasta'],R['ref'],'hasta').replace('hasta hoy ','hasta el ').replace('hasta mañana ','hasta el ')
     share=(f'⚠️ *ALERTA {NIVN[niv].upper()}* por {evs} {emo}\n📍 {LOC}\n🕕 {desde} {hasta}\n'
            f'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n{FIRMA}')
     alt=f'Placa de la Municipalidad de Resistencia: Alerta {NIVN[niv]} por {evs} para {LOC}, {desde.lower()} {hasta}'
@@ -123,7 +123,7 @@ if niv:
     res_ev=sorted(R['events'])
     tag=(f'<span class="tag" style="background:var(--{cvar})">{NIVN[niv]}</span> <b>{H.escape(R["events"][0])}</b> · '
          +H.escape(tagzona()))
-    desc=H.escape(E.get('desc') or 'El SMN no publicó un texto descriptivo para esta zona.')
+    desc=H.escape(EM.desc_vigente(E,R) or 'El SMN no publicó un texto descriptivo para esta zona.')
 else:
     share=(f'✅ *Sin alerta* del SMN para Resistencia\n📍 {LOC}\n🕕 {EM.pie_txt(E)}\n'
            f'📡 Fuente: Servicio Meteorológico Nacional · smn.gob.ar/alertas\n\n{FIRMA}')

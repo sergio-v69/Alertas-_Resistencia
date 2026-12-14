@@ -22,11 +22,21 @@ def hora(d):
 def dia(d): a=art(d); return DIAS[a.weekday()]
 def fecha(d): a=art(d); return f'{a.day}/{a.month}'
 
-def cargar(ruta=RUTA):
-    E=json.load(open(ruta,encoding='utf-8'))
+def preparar(E):
+    """Agrega las fechas ya convertidas. '_ref' es el momento en que se arma el flyer:
+    lo que ya terminó antes de ese momento no cuenta para el nivel ni para la vigencia."""
     E['_sent']=P(E['sent']); E['_read']=P(E['read'])
+    E['_ref']=max(E['_sent'],P(E['armado'])) if E.get('armado') else E['_sent']
     E['_items']=[dict(z=r[0],a=P(r[1]),b=P(r[2])+timedelta(seconds=1),l=r[3],ev=r[4]) for r in E['items']]
     return E
+
+def cargar(ruta=RUTA):
+    return preparar(json.load(open(ruta,encoding='utf-8')))
+
+def clave_vigente(E):
+    """Lo que muestra el flyer: si cambia, hay que rehacerlo aunque el SMN no haya emitido de nuevo."""
+    R=resumen(E)
+    return [R['niv'],Z(R['desde']) if R['desde'] else '',Z(R['hasta']) if R['hasta'] else '',R['events']]
 
 def res_items(E): return [i for i in E['_items'] if i['z'] in E['res']]
 def nivel(E,a,b,its=None):
@@ -34,9 +44,9 @@ def nivel(E,a,b,its=None):
     return max([i['l'] for i in its if i['a']<b and i['b']>a] or [0])
 
 def resumen(E):
-    """Datos que usan el flyer y los textos de compartir."""
-    s=E['_sent']; its=[i for i in res_items(E) if i['b']>s]
-    R={'sent':s,'niv':0,'events':[],'desde':None,'hasta':None}
+    """Datos que usan el flyer y los textos de compartir, para lo que rige desde '_ref'."""
+    s=E['_sent']; ref=E['_ref']; its=[i for i in res_items(E) if i['b']>ref]
+    R={'sent':s,'ref':ref,'niv':0,'events':[],'desde':None,'hasta':None}
     if its:
         R['desde']=max(s,min(i['a'] for i in its)); R['hasta']=max(i['b'] for i in its)
         R['niv']=max(i['l'] for i in its)
@@ -44,16 +54,25 @@ def resumen(E):
         for i in sorted(its,key=lambda i:(-i['l'],i['a'])):
             if i['ev'] not in evs: evs.append(i['ev'])
         R['events']=evs
-    # tres días desde la fecha de emisión, en franjas de 6 h
-    a0=art(s); base=datetime(a0.year,a0.month,a0.day,3,tzinfo=UTC)  # 0 h de Argentina
+    # tres días desde la fecha en que se arma el flyer, en franjas de 6 h
+    a0=art(ref); base=datetime(a0.year,a0.month,a0.day,3,tzinfo=UTC)  # 0 h de Argentina
     R['dias']=[]
     for k in range(3):
         d0=base+timedelta(days=k); celdas=[]
         for j in range(4):
             a=d0+timedelta(hours=6*j); b=a+timedelta(hours=6)
-            celdas.append('p' if b<=s else nivel(E,a,b,its))
+            celdas.append('p' if b<=ref else nivel(E,a,b,its))
         R['dias'].append((d0,celdas))
     return R
+
+def desc_vigente(E,R):
+    """Texto del SMN del tramo más alto que todavía rige para Resistencia (si el feed lo trae)."""
+    D=E.get('descs') or {}
+    its=[i for i in res_items(E) if i['b']>E['_ref']]
+    for i in sorted(its,key=lambda i:(-i['l'],i['a'])):
+        t=D.get(f"{i['l']}|{i['ev']}")
+        if t: return t
+    return E.get('desc','')
 
 def cuando(d,ref,prefijo):
     """'Desde hoy sábado 12 a las 18:25 h' / 'hasta el lunes 14 a las 18 h'."""
