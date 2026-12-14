@@ -287,7 +287,7 @@ const LM=(()=>{try{
   let A=Date.now(),Bt=A+1,selL=null;
   const levelsFor=zs=>items.filter(i=>zs.includes(i.z)&&i.a<Bt&&i.b>A);
   const chips=its=>its.length?its.map(i=>`<span class="lchip" style="background:${HEX[i.l]}">${esc(LV[i.l].n)}</span> ${esc(i.ev)}: ${esc(dt(i.a))} a ${esc(dt(i.b-1000))}`).join('<br>'):'<span class="lchip" style="background:#3ccf8e">Sin alerta</span> en el momento elegido';
-  const depStyle={color:'#7b7f9e',weight:.8,opacity:.75,fill:true,fillColor:'#fff',fillOpacity:0};
+  const depStyle={color:'#5f6488',weight:1,opacity:.85,fill:true,fillColor:'#fff',fillOpacity:0};
   [['chaco','Chaco'],['ctes','Corrientes']].forEach(([k,pv])=>G[k].forEach(p=>{
     const key=`${p.n} (${pv})`;
     L.polygon(rings(p.d),depStyle).addTo(deps).on('mouseover',e=>e.target.setStyle({fillOpacity:.18,fillColor:'#0b1433'})).on('mouseout',e=>e.target.setStyle({fillOpacity:0}))
@@ -308,17 +308,18 @@ const LM=(()=>{try{
     attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> · Alertas: SMN'})
     .on('tileload',()=>{ok=true;decided=true}).on('tileerror',()=>{if(++fails>3)sinCalles()}).addTo(map);
   setTimeout(sinCalles,4000);
+  let zPrev=map.getZoom();map.on('zoomend',()=>{const z=map.getZoom();if((z>=9)!==(zPrev>=9))upd();zPrev=z});
   function zoneClick(z,e){selZone=z;zinfo(z);upd();L.popup().setLatLng(e.latlng).setContent(`<b>${esc(NAMES[z]||z)}</b><br>${chips(levelsFor([z]))}`).openOn(map)}
   function upd(){
     zl_.clearLayers();
     const zs=Object.keys(G.zones).concat(items.filter(i=>i.pd).map(i=>i.z)),seen=new Set();
     for(const z of zs){if(seen.has(z))continue;seen.add(z);
-      const l=zl(z,A,Bt);if(!l)continue;
+      const l=zl(z,A,Bt);if(!l)continue;const fo=map.getZoom()>=9?.26:.48;
       const d=G.zones[z]?G.zones[z].d:items.find(i=>i.z===z).pd, s=selZone===z;
-      L.polygon(rings(d),{color:s?'#0b1433':EDGE[l],weight:s?3:1.5,fillColor:HEX[l],fillOpacity:s?.62:.48}).on('click',e=>{L.DomEvent.stopPropagation(e);zoneClick(z,e)}).addTo(zl_);}
+      L.polygon(rings(d),{color:s?'#0b1433':EDGE[l],weight:s?3:1.5,fillColor:HEX[l],fillOpacity:s?fo+.14:fo}).on('click',e=>{L.DomEvent.stopPropagation(e);zoneClick(z,e)}).addTo(zl_);}
     for(const av of AVISOS)if(av.a<Bt&&av.b>A)L.polygon(rings(av.d),{color:'#d9730a',weight:2,dashArray:'4 4',fillColor:'#f59a23',fillOpacity:.25}).bindPopup(`<b>${esc(av.t)}</b><br>${esc(av.area)}<br>Vence ${esc(dt(av.b))}`).addTo(zl_);
   }
-  return {map,update(a,b){A=a;Bt=b;upd()},view(z){z?map.flyTo(inv(...G.pts['Resistencia']),10.5,{duration:.8}):map.flyToBounds(NEA.pad(-.05),{duration:.8})}};
+  return {map,refit(){if(!zoom)map.fitBounds(NEA.pad(-.05))},update(a,b){A=a;Bt=b;upd()},view(z){z?map.flyTo(inv(...G.pts['Resistencia']),10.5,{duration:.8}):map.flyToBounds(NEA.pad(-.05),{duration:.8})}};
 }catch(e){console.error(e);document.getElementById('lmap').hidden=true;svg.style.display='';return null}})();
 svg.addEventListener('click',e=>{const p=e.target.closest('[data-z]');if(!p)return;selZone=p.dataset.z;zinfo(selZone);draw()});
 function zinfo(z){
@@ -329,7 +330,7 @@ function zinfo(z){
 document.getElementById('zoom').addEventListener('click',e=>{zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom);e.currentTarget.textContent=zoom?'Ver todo el NEA':'Acercar al Gran Resistencia';if(LM)LM.view(zoom);else draw()});
 // mapa a pantalla completa
 {const MB=document.getElementById('mapbox'),FB=document.getElementById('mapFull');
- const fit=()=>{if(LM){LM.map.invalidateSize();setTimeout(()=>LM.map.invalidateSize(),250)}};
+ const fit=()=>{if(LM){LM.map.invalidateSize();LM.refit();setTimeout(()=>{LM.map.invalidateSize();LM.refit()},250)}};
  function full(on){MB.classList.toggle('full',on);FB.setAttribute('aria-pressed',on);FB.textContent=on?'Salir de pantalla completa':'Pantalla completa';document.body.style.overflow=on?'hidden':'';
    if(LM)LM.map.scrollWheelZoom[on?'enable':'disable']();fit()}
  FB.addEventListener('click',()=>{const on=!MB.classList.contains('full');

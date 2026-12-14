@@ -64,6 +64,10 @@ python3 scripts/build.py
 
 La tipografía Nunito (assets/fonts) se distribuye bajo la licencia SIL Open Font License 1.1.
 
+## Mapa
+
+El mapa interactivo usa [Leaflet](https://leafletjs.com) 1.9.4 (código abierto, licencia BSD-2-Clause) y las calles de [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores de OpenStreetMap, licencia ODbL). Las zonas y niveles son los del SMN. Si las calles no cargan, el mapa se dibuja con los límites de provincias y departamentos; si Leaflet no carga, queda el mapa dibujado anterior.
+
 ## Derechos
 
 © 2026 Sergio Vich. Todos los derechos reservados. Los derechos intelectuales sobre el desarrollo, la programación, el diseño de la aplicación y de sus flyers, los textos propios y todo otro contenido original que no tenga derechos registrados a favor de terceros pertenecen a Sergio Vich. Los datos y avisos de alerta son del Servicio Meteorológico Nacional, y los nombres, logos y marcas de la Municipalidad de Resistencia, del SMN y de otras instituciones pertenecen a sus respectivos titulares.
