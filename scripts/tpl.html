@@ -287,6 +287,8 @@ const LM=(()=>{try{
   const map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5,minZoom:5,maxZoom:17,tap:true});
   const NEA=L.latLngBounds([inv(0,0),inv(VW,VH)]);
   map.fitBounds(NEA.pad(-.05));
+  // países vecinos en oscuro: un rectángulo grande con el contorno de Argentina recortado
+  if(G.arg&&G.arg.length)L.polygon([[[-85,-180],[85,-180],[85,180],[-85,180]]].concat(G.arg),{interactive:false,stroke:false,fillColor:'#0b1433',fillOpacity:.62,fillRule:'evenodd'}).addTo(map);
   const prov=L.layerGroup().addTo(map), deps=L.layerGroup().addTo(map), zl_=L.layerGroup().addTo(map), top=L.layerGroup().addTo(map), labs=L.layerGroup();
   const provL=G.prov.map(p=>L.polygon(rings(p.d),{interactive:false,color:'#5d6a8f',weight:1.3,opacity:.8,fill:true,fillColor:p.n==='Chaco'?'#efe9d6':'#f6f3ea',fillOpacity:0}).addTo(prov));
   // zona -> departamentos que incluye

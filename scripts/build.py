@@ -89,7 +89,8 @@ pts={n:[round(v-o,1) for v,o in zip(proj(a,b),(x0,y0))] for n,(a,b) in {
  'Corrientes':(-27.4692,-58.8306),'Formosa':(-26.1849,-58.1731),'Pcia. R. Sáenz Peña':(-26.785,-60.439),'Reconquista':(-29.15,-59.65),'Goya':(-29.14,-59.26)}.items()}
 labs={n:[round(v-o,1) for v,o in zip(proj(a,b),(x0,y0))] for n,(a,b) in {
  'CHACO':(-25.9,-61.2),'FORMOSA':(-24.6,-60.2),'CORRIENTES':(-28.9,-57.6),'SANTA FE':(-30.3,-61.0),'SGO. DEL ESTERO':(-27.4,-63.7),'MISIONES':(-26.9,-54.6),'PARAGUAY':(-24.9,-57.2),'BRASIL':(-29.6,-55.3),'SALTA':(-23.3,-63.9)}.items()}
-G={'vb':[round(x1-x0,1),round(y1-y0,1)],'prov':prov,'chaco':deps['chaco'],'ctes':deps['ctes'],'zones':zones,'pts':pts,'labs':labs,'x0':round(x0,2),'y0':round(y0,2)}
+ARG=json.load(open(W+'argentina.json'))['rings'] if os.path.exists(W+'argentina.json') else []
+G={'vb':[round(x1-x0,1),round(y1-y0,1)],'prov':prov,'chaco':deps['chaco'],'ctes':deps['ctes'],'zones':zones,'pts':pts,'labs':labs,'x0':round(x0,2),'y0':round(y0,2),'arg':ARG}
 json.dump(G,open(W+'geomin.json','w'),ensure_ascii=False,separators=(',',':'))
 # ---------- nombres de zonas y textos de la emisión ----------
 def y_(l): return l[0] if len(l)==1 else ', '.join(l[:-1])+' y '+l[-1]
