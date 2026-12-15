@@ -71,7 +71,8 @@ button:focus-visible,a:focus-visible,.cell:focus-visible{outline:3px solid var(-
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 section{margin-top:16px}
 .fr h2,section>h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
-.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .day h3{font-size:16px;margin-bottom:6px}
 .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .cell{border:0;border-radius:8px;min-height:64px;padding:6px 4px;color:#0b1433;font:700 13px/1.2 "Red Hat Text",sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
@@ -150,7 +151,7 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <section class="card fr">
 <h2>Franjas horarias para Resistencia</h2>
 <div class="days" id="days"></div>
-<div class="frlab">Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h (hora argentina). Tocá una franja para ver en el mapa qué zonas tienen alerta en ese momento. El recuadro blanco marca la franja actual.</div>
+<div class="frlab">Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h (hora argentina). Tocá una franja para ver en el mapa qué zonas tienen alerta en ese momento. El recuadro blanco marca la franja actual. El SMN emite alertas para las 72 h siguientes; lo que queda más allá figura como «sin emisión».</div>
 </section>
 
 <div class="two" id="twoTxt">
@@ -238,7 +239,8 @@ const hm=ms=>{const d=art(ms);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes(
 const dt=ms=>{const d=art(ms);return DN[d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' '+hm(ms)+' h'};
 const FR=['Madrugada','Mañana','Tarde','Noche'];
 const B0=(()=>{const d=art(SENT);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+3*3600e3})();
-const DAYS=[0,1,2];
+const DAYS=[0,1,2,3];
+const HOR=SENT+72*3600e3; // el SMN emite alertas para las 72 h siguientes
 const cells=[];DAYS.forEach(d=>[0,6,12,18].forEach((h,i)=>cells.push({d,i,a:B0+d*864e5+h*3600e3,b:B0+d*864e5+(h+6)*3600e3})));
 const dayD=d=>art(B0+d*864e5);
 const zl=(z,a,b)=>items.reduce((m,it)=>it.z===z&&it.a<b&&it.b>a?Math.max(m,it.l):m,0);
@@ -352,9 +354,9 @@ function franjas(){
   document.getElementById('days').innerHTML=DAYS.map(d=>{
     const wd=dayD(d).getUTCDay(), dn=dayD(d).getUTCDate();
     return `<div class="day"><h3>${DL[wd]} ${dn}</h3><div class="cells">${cells.map((c,k)=>c.d!==d?'':(()=>{
-      const nd=c.b<=SENT, l=resLevel(c.a,c.b), cur=now>=c.a&&now<c.b, past=c.b<=now;
+      const nd=c.b<=SENT||c.b>HOR, l=resLevel(c.a,c.b), cur=now>=c.a&&now<c.b, past=c.b<=now;
       const cls='cell'+(nd?' nd':'')+(past&&!nd?' past':'')+(cur?' cur':'')+(sel===k?' sel':'');
-      const txt=nd?'sin dato':LV[l].n;
+      const txt=nd?(c.b>HOR?'sin emisión':'sin dato'):LV[l].n;
       return `<button class="${cls}" data-k="${k}" style="${nd?'':'background:'+LV[l].c}" aria-label="${FR[c.i]} del ${DL[wd]} ${dn}: ${txt}">${FR[c.i].slice(0,3)}.<small>${txt}</small></button>`})()).join('')}</div></div>`}).join('');
 }
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;sel=sel===k?null:k;franjas();draw()});

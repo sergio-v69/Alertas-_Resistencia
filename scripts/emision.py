@@ -54,14 +54,16 @@ def resumen(E):
         for i in sorted(its,key=lambda i:(-i['l'],i['a'])):
             if i['ev'] not in evs: evs.append(i['ev'])
         R['events']=evs
-    # tres días desde la fecha en que se arma el flyer, en franjas de 6 h
+    # cuatro días desde la fecha en que se arma el flyer, en franjas de 6 h;
+    # el SMN emite para las 72 h siguientes, lo que queda más allá es 'n' (sin emisión)
     a0=art(ref); base=datetime(a0.year,a0.month,a0.day,3,tzinfo=UTC)  # 0 h de Argentina
+    hor=s+timedelta(hours=72)
     R['dias']=[]
-    for k in range(3):
+    for k in range(4):
         d0=base+timedelta(days=k); celdas=[]
         for j in range(4):
             a=d0+timedelta(hours=6*j); b=a+timedelta(hours=6)
-            celdas.append('p' if b<=ref else nivel(E,a,b,its))
+            celdas.append('p' if b<=ref else 'n' if b>hor else nivel(E,a,b,its))
         R['dias'].append((d0,celdas))
     return R
 

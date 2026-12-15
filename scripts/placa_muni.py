@@ -170,19 +170,21 @@ for name,per,c,box in chips:
 fy=1032
 T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
 days=[(EM.dia(d0).capitalize()+' '+str(EM.art(d0).day),cl) for d0,cl in RS['dias']]
-names=['Mad.','Mañ.','Tarde','Noche']
-gw=(1080-2*P-2*18)/3; cw=(gw-3*6)/4
+names=['Madrugada','Mañana','Tarde','Noche']
+ND=len(days)  # cuatro días: cada día es un bloque de 2 x 2 franjas
+gw=(1080-2*P-(ND-1)*18)/ND; cw=(gw-6)/2; chh=45
+COLS={'p':(225,225,225),'n':(225,225,225),1:AM,2:NA,3:RO,0:VE}
+TXT={'p':'pasó','n':'sin emisión',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}
 for i,(dn,cells) in enumerate(days):
     x=P+i*(gw+18)
     T(x,fy+54,dn,F(800,30),INK)
     for j,c in enumerate(cells):
-        cx0=x+j*(cw+6); y=fy+98
-        col={'p':(225,225,225),1:AM,2:NA,3:RO,0:VE}[c]
-        RR((cx0,y,cx0+cw,y+96),14,fill=col)
-        tc=WHITE if c in (0,3) else (120,120,120) if c=='p' else INK
-        T(cx0+cw/2,y+32,names[j],F(800,23),tc,'mm')
-        T(cx0+cw/2,y+66,{'p':'pasó',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}[c],F(700,16),tc,'mm')
-for i in (1,2):
+        cx0=x+(j%2)*(cw+6); y=fy+98+(j//2)*(chh+6)
+        RR((cx0,y,cx0+cw,y+chh),12,fill=COLS[c])
+        tc=WHITE if c in (0,3) else (120,120,120) if c in ('p','n') else INK
+        T(cx0+cw/2,y+15,names[j],F(800,19),tc,'mm')
+        T(cx0+cw/2,y+33,TXT[c],F(700,15),tc,'mm')
+for i in range(1,ND):
     lx=P+i*(gw+18)-9
     d.line(((lx*S,(fy+50)*S),(lx*S,(fy+194)*S)),fill=(150,150,150),width=int(2*S))
 T(P,fy+206,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,22),MUT)
