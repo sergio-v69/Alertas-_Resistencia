@@ -1,7 +1,7 @@
 {
- "id": "CAP_20261215212155",
- "sent": "2026-12-15T21:10:26Z",
- "read": "2026-12-15T23:05:47Z",
+ "id": "CAP_20261216091858",
+ "sent": "2026-12-16T09:18:51Z",
+ "read": "2026-12-16T10:20:11Z",
  "clock_utc": true,
  "zones": {
   "Z01": {
@@ -8011,7 +8011,7 @@
   "1|Tormentas": "El área será afectada por lluvias y tormentas de variada intensidad, algunas puntualmente fuertes. Estas podrían estar acompañadas por abundantes precipitaciones en cortos períodos, con eventual caída de granizo y/o ráfagas intensas. Se esperan valores de precipitación acumulada entre 30 y 60 mm, que pueden ser superados en forma puntual."
  },
  "avisos": [],
- "armado": "2026-12-15T23:05:47Z",
+ "armado": "2026-12-16T10:20:11Z",
  "vigente": [
   1,
   "2026-12-18T15:00:00Z",
