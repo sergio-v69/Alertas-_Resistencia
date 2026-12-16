@@ -31,7 +31,7 @@ header.top h1{font-size:clamp(24px,4vw,34px)}
 .next{border:1px solid var(--line);border-radius:12px;padding:14px}
 .next .k,.k2{font-size:13px;color:var(--mut)}
 .next b{font-size:18px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .btn{min-height:46px;font-weight:700}.btn.pri{background:var(--am);color:#0b1433;border-color:var(--am)}.updbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.updbox p{margin:0 0 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .btn{min-height:46px;font-weight:700}.acts .wide{grid-column:1/-1;border-color:var(--acc)}.btn.pri{background:var(--am);color:#0b1433;border-color:var(--am)}.updbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.updbox p{margin:0 0 8px}
 .stale{background:#3a1d22;border:1px solid var(--ro);border-radius:10px;padding:10px 12px;font-size:14px}
 .meta{font-size:14px;color:var(--mut)}
 .meta b{color:var(--ink)}
@@ -138,7 +138,8 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <div class="lvl" id="lvl"><div class="k">Resistencia, Barranqueras, Fontana y Puerto Vilelas · ahora</div><h2 id="lvlT">…</h2><p id="lvlP"></p></div>
 <div class="next" id="next"><div class="k">Lo que sigue</div><b id="nextT"></b><div id="nextP" class="meta"></div></div>
 <div class="meta" id="meta"></div>
-<div class="acts"><button class="btn" id="upd" type="button">Actualizar datos del SMN</button><button class="btn pri" id="share" type="button">Compartir flyer</button></div>
+<div class="acts"><button class="btn" id="upd" type="button">Actualizar datos del SMN</button><button class="btn pri" id="share" type="button">Compartir flyer</button><button class="btn wide" id="goSmn" type="button" hidden>Buscar ahora en el SMN</button></div>
+<p id="smnMsg" class="meta" role="status" hidden></p>
 <div id="updBox" class="updbox" hidden>
 <p><b>Datos cargados:</b> emisión del SMN del <span id="updEm"></span>. La franja actual y el nivel de ahora se recalcularon con el reloj de tu dispositivo.</p>
 <p id="updAuto" hidden></p><p class="onlyStatic">Esta copia no lee el sitio del SMN por su cuenta. La versión instalable, en <a href="https://sergio-v69.github.io/Alertas-_Resistencia/" target="_blank" rel="noopener">sergio-v69.github.io/Alertas-_Resistencia</a>, se actualiza sola dos veces por día. Para comparar, abrí <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">smn.gob.ar/alertas</a>; si hay una emisión más reciente, podés cargar el archivo oficial abajo.<span class="onlyClaude"> También podés pedirme en Claude que actualice esta copia.</span></p>
@@ -508,6 +509,31 @@ document.getElementById('upd').addEventListener('click',async()=>{
       ua.textContent='Ya tenés la última emisión publicada. La página la vuelve a buscar en el SMN todos los días después de las 6:30 y de las 18:30 h.';}
     catch(e){ua.textContent='No pude revisar si hay una emisión nueva. Probá de nuevo en un rato.'}}
   all();const b=document.getElementById('updBox');document.getElementById('updEm').textContent=dt(SENT)+(imported?', más los archivos que cargaste':'');b.hidden=false;b.scrollIntoView({block:'nearest',behavior:'smooth'})});
+// Buscar ahora en el SMN (solo GitHub Pages): abre la tarea de GitHub que lee el feed oficial y espera el resultado
+if(AUTO&&window.fetch){
+  const REPO='sergio-v69/Alertas-_Resistencia',WF='actualizar-smn.yml',gs=document.getElementById('goSmn'),sm=document.getElementById('smnMsg');
+  gs.hidden=false;let busy=false;
+  const say=t=>{sm.hidden=false;sm.textContent=t};
+  const pub=async()=>{try{const r=await fetch('emision.json?t='+Date.now(),{cache:'no-store'});return (await r.json()).id}catch(e){return null}};
+  gs.addEventListener('click',async()=>{
+    if(busy)return;busy=true;const t0=Date.now()-60e3;
+    window.open('https://github.com/'+REPO+'/actions/workflows/'+WF,'_blank','noopener');
+    say('Se abrió GitHub. Tocá «Run workflow» y confirmá con el botón verde (hace falta ser administrador del repositorio). Esta página espera el resultado y se recarga sola cuando llegue la emisión nueva.');
+    let run=null,fin=0;
+    for(let k=0;k<40;k++){
+      await new Promise(r=>setTimeout(r,k<2?15e3:30e3));
+      const id=await pub();if(id&&id!==E.id){say('Llegó la emisión nueva del SMN. Cargándola…');location.reload();return}
+      if(!fin){try{const r=await fetch('https://api.github.com/repos/'+REPO+'/actions/workflows/'+WF+'/runs?per_page=3',{cache:'no-store'});
+        if(r.ok){const j=await r.json();run=(j.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0)||null;
+          if(run&&run.status!=='completed')say('Buscando en el SMN…');
+          if(run&&run.status==='completed'){fin=Date.now();
+            if(run.conclusion!=='success'){say('La búsqueda en el SMN no se pudo completar. Probá de nuevo en un rato.');busy=false;return}
+            say('La búsqueda terminó. Esperando que se publique, si hay algo nuevo…')}}}catch(e){}}
+      else if(Date.now()-fin>150e3){say('El SMN no tiene una emisión más nueva: sigue la del '+dt(SENT)+'.');busy=false;return}
+    }
+    say(run?'Todavía no llegó una emisión nueva. Volvé a tocar «Actualizar datos del SMN» en un rato.':'No vi que la búsqueda arrancara en GitHub. Si no tocaste «Run workflow», podés volver a intentar.');busy=false;
+  });
+}
 {const g=document.getElementById('goImp');if(g)g.addEventListener('click',()=>document.getElementById('drop').scrollIntoView({block:'center',behavior:'smooth'}));}
 async function getBlob(k){if(!FLY[k].blob){const r=await fetch(FLY[k].src);if(!r.ok)throw new Error('http');FLY[k].blob=await r.blob()}return FLY[k].blob}
 async function doShare(keys,msg){

@@ -2,7 +2,7 @@
 
 Uso: python scripts/smn_feed.py [--force]
 
-- Solo usa los feeds oficiales del SMN (ssl.smn.gob.ar). Nunca inventa datos.
+- Solo usa los feeds oficiales del SMN (ssl, www3 y www.smn.gob.ar). Nunca inventa datos.
 - Si el feed no se puede leer o no parece el del SMN, sale con código 1 y no toca nada.
 - Si la emisión es la misma que ya está guardada, no cambia el archivo (changed=false).
 - Escribe changed=true/false en $GITHUB_OUTPUT cuando corre en GitHub Actions.
@@ -16,7 +16,7 @@ import emision as EM
 
 FEED = 'https://ssl.smn.gob.ar/CAP/AR.php'
 FEED_ACP = 'https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml'
-HOST_OK = ('https://ssl.smn.gob.ar/',)
+HOST_OK = ('https://ssl.smn.gob.ar/', 'https://www3.smn.gob.ar/', 'https://www.smn.gob.ar/')
 UA = {'User-Agent': 'alertas-smn-resistencia (GitHub Actions)'}
 SEV = {'Moderate': 1, 'Severe': 2, 'Extreme': 3}
 BOX = (-64.9, -53.4, -31.0, -22.6)  # lon0, lon1, lat0, lat1: zona del mapa (NEA)
