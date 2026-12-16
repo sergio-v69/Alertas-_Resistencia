@@ -56,7 +56,12 @@ else:
     d.ellipse(((cx-r)*S,(cy-r)*S,(cx+r)*S,(cy+r)*S),fill=WHITE)
     d.line([((cx-48)*S,(cy+2)*S),((cx-12)*S,(cy+40)*S),((cx+52)*S,(cy-38)*S)],fill=GREEN,width=int(22*S),joint='curve')
 if NIV:
-    T(P,164,'Estamos con',F(600,46),HINK)
+    # si la alerta todavía no empezó, no dice "Estamos con" sino para cuándo está prevista
+    if RS['desde'] and RS['desde']>RS['ref']:
+        _dd=(EM.art(RS['desde']).date()-EM.art(RS['ref']).date()).days
+        top='Prevista para hoy' if _dd==0 else 'Prevista para mañana' if _dd==1 else f"Prevista para el {EM.dia(RS['desde'])} {EM.art(RS['desde']).day}"
+    else: top='Estamos con'
+    T(P,164,top,F(600,46),HINK)
     T(P,214,'ALERTA '+NIVN[NIV].upper(),F(900,80),HINK)
     f1=F(600,34); f2=F(900,34)
     T(P,312,'Emitida por el ',f1,HINK); T(P+tw('Emitida por el ',f1),312,'Servicio Meteorológico Nacional',f2,HINK)
@@ -166,28 +171,32 @@ for name,per,c,box in chips:
     if box: RR((lx+12,ly+9,lx+32,ly+29),5,fill=c)
     else: RR((lx+12,ly+9,lx+32,ly+29),5,outline=c,width=int(4*S))
     T(lx+42,ly+19,name,f,INK,'lm'); lx+=w+8
-# ---------- franjas ----------
-fy=1032
+# ---------- franjas: grilla con un día por columna y una franja de 6 h por fila ----------
+fy=1020
 T(P,fy,'Franjas horarias en Resistencia',F(900,38),INK)
 days=[(EM.dia(d0).capitalize()+' '+str(EM.art(d0).day),cl) for d0,cl in RS['dias']]
-names=['Madrugada','Mañana','Tarde','Noche']
-ND=len(days)  # cuatro días: cada día es un bloque de 2 x 2 franjas
-gw=(1080-2*P-(ND-1)*18)/ND; cw=(gw-6)/2; chh=45
-COLS={'p':(225,225,225),'n':(225,225,225),1:AM,2:NA,3:RO,0:VE}
+FRAN=[('Madrugada','0 a 6 h'),('Mañana','6 a 12 h'),('Tarde','12 a 18 h'),('Noche','18 a 24 h')]
+ND=len(days); LW=150; GAP=8; RH=35; RG=5
+cw=(1080-2*P-LW-(ND-1)*GAP)/ND
+hy=fy+46; gy=fy+82
+COLS={'p':(232,232,232),'n':(232,232,232),1:AM,2:NA,3:RO,0:VE}
 TXT={'p':'pasó','n':'sin emisión',1:'amarillo',2:'naranja',3:'rojo',0:'sin alerta'}
 for i,(dn,cells) in enumerate(days):
-    x=P+i*(gw+18)
-    T(x,fy+54,dn,F(800,30),INK)
+    x=P+LW+i*(cw+GAP)
+    T(x+cw/2,hy+16,dn,F(800,26),INK,'mm')
     for j,c in enumerate(cells):
-        cx0=x+(j%2)*(cw+6); y=fy+98+(j//2)*(chh+6)
-        RR((cx0,y,cx0+cw,y+chh),12,fill=COLS[c])
+        y=gy+j*(RH+RG)
+        RR((x,y,x+cw,y+RH),10,fill=COLS[c])
         tc=WHITE if c in (0,3) else (120,120,120) if c in ('p','n') else INK
-        T(cx0+cw/2,y+15,names[j],F(800,19),tc,'mm')
-        T(cx0+cw/2,y+33,TXT[c],F(700,15),tc,'mm')
-for i in range(1,ND):
-    lx=P+i*(gw+18)-9
-    d.line(((lx*S,(fy+50)*S),(lx*S,(fy+194)*S)),fill=(150,150,150),width=int(2*S))
-T(P,fy+206,'Madrugada 0 a 6 h · Mañana 6 a 12 h · Tarde 12 a 18 h · Noche 18 a 24 h',F(600,22),MUT)
+        T(x+cw/2,y+RH/2+1,TXT[c],F(800,18),tc,'mm')
+for j,(fn,fh) in enumerate(FRAN):
+    y=gy+j*(RH+RG)
+    T(P,y+11,fn,F(800,19),INK,"lm"); T(P,y+27,fh,F(600,15),MUT,"lm")
+# líneas finas de la grilla
+d.line(((P*S,(gy-5)*S),((1080-P)*S,(gy-5)*S)),fill=(205,205,205),width=int(1.5*S))
+for i in range(ND):
+    lx=P+LW+i*(cw+GAP)-GAP/2
+    d.line(((lx*S,hy*S),(lx*S,(gy+4*RH+3*RG)*S)),fill=(205,205,205),width=int(1.5*S))
 # ---------- qué se espera (texto oficial del SMN) ----------
 import re as _re
 def wrap(t,f,mw):
