@@ -61,8 +61,8 @@ header.top h1{font-size:clamp(24px,4vw,34px)}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,a:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.prov{fill:#16224f;stroke:#5a6aa8;stroke-width:.35}
-.prov.f{fill:#1b2a63}
+.prov{fill:#1f6b4c;stroke:#5a6aa8;stroke-width:.35}
+.prov.f{fill:#237a56}
 .dep{fill:none;stroke:#3a4a8a;stroke-width:.18}
 .zone{stroke:#0b1433;stroke-width:.3;cursor:pointer;opacity:.82}
 .zone:hover{opacity:1;stroke:#fff;stroke-width:.5}
@@ -152,7 +152,7 @@ footer .derechos{margin:10px 0 0;font-size:12px;line-height:1.45}
 <div class="daybar" id="daybar" role="group" aria-label="Elegí qué día ver en el mapa"></div>
 <div id="lmap" hidden role="region" aria-label="Mapa interactivo con calles, departamentos y zonas bajo alerta del SMN"></div>
 <svg id="map" role="img" aria-label="Mapa del NEA con las zonas bajo alerta del SMN"></svg>
-<div class="legend"><span><i class="sw" style="background:var(--am)"></i>Amarillo</span><span><i class="sw" style="background:var(--na)"></i>Naranja</span><span><i class="sw" style="background:var(--ro)"></i>Rojo</span><span><i class="sw" style="border:2px dashed var(--ink)"></i>Zona de Resistencia</span><span><i class="sw" style="border:2px solid #00a84a"></i>Dpto. San Fernando</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--na) 0 2px,transparent 2px 4px)"></i>Aviso a corto plazo</span></div>
+<div class="legend"><span><i class="sw" style="background:var(--ve)"></i>Sin alerta</span><span><i class="sw" style="background:var(--am)"></i>Amarillo</span><span><i class="sw" style="background:var(--na)"></i>Naranja</span><span><i class="sw" style="background:var(--ro)"></i>Rojo</span><span><i class="sw" style="border:2px dashed var(--ink)"></i>Zona de Resistencia</span><span><i class="sw" style="border:2px solid #00a84a"></i>Dpto. San Fernando</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--na) 0 2px,transparent 2px 4px)"></i>Aviso a corto plazo</span></div>
 <div class="zinfo meta" id="zinfo">Tocá una zona o un departamento del mapa para ver su vigencia.</div>
 </div>
 </div>
@@ -302,6 +302,8 @@ const LM=(()=>{try{
   map.fitBounds(NEA.pad(-.05));
   // países vecinos en oscuro: un rectángulo grande con el contorno de Argentina recortado
   if(G.arg&&G.arg.length)L.polygon([[[-85,-180],[85,-180],[85,180],[-85,180]]].concat(G.arg),{interactive:false,stroke:false,fillColor:'#0b1433',fillOpacity:.62,fillRule:'evenodd'}).addTo(map);
+  // Argentina sin alerta en verde (como la app del SMN); las zonas con alerta se pintan encima
+  const verde=(G.arg&&G.arg.length)?L.polygon(G.arg,{interactive:false,stroke:false,fillColor:'#3ccf8e',fillOpacity:.3}).addTo(map):null;
   const prov=L.layerGroup().addTo(map), deps=L.layerGroup().addTo(map), zl_=L.layerGroup().addTo(map), top=L.layerGroup().addTo(map), labs=L.layerGroup();
   const provL=G.prov.map(p=>L.polygon(rings(p.d),{interactive:false,color:'#5d6a8f',weight:1.3,opacity:.8,fill:true,fillColor:p.n==='Chaco'?'#efe9d6':'#f6f3ea',fillOpacity:0}).addTo(prov));
   // zona -> departamentos que incluye
@@ -325,12 +327,12 @@ const LM=(()=>{try{
   ['Resistencia','Corrientes','Formosa','Pcia. R. Sáenz Peña','Reconquista','Goya'].forEach(n=>{const [x,y]=G.pts[n];L.marker(inv(x,y),{interactive:false,keyboard:false,icon:L.divIcon({className:'mlab pt',html:esc(n),iconSize:[150,16],iconAnchor:[-8,8]})}).addTo(labs)});
   if(sf){const c=L.polygon(rings(sf.d)).getBounds().getCenter();L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'mlab sf',html:'Dpto. San Fernando',iconSize:[150,16],iconAnchor:[75,-14]})}).addTo(labs)}
   let ok=false,fails=0,decided=false;
-  const sinCalles=()=>{if(ok||decided)return;decided=true;map.removeLayer(tiles);el.classList.add('sin');provL.forEach(p=>p.setStyle({fillOpacity:1}));labs.addTo(map)};
+  const sinCalles=()=>{if(ok||decided)return;decided=true;map.removeLayer(tiles);el.classList.add('sin');provL.forEach(p=>p.setStyle({fillOpacity:1,fillColor:'#bfe8d0'}));labs.addTo(map)};
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
     attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> · Alertas: SMN'})
     .on('tileload',()=>{ok=true;decided=true}).on('tileerror',()=>{if(++fails>3)sinCalles()}).addTo(map);
   setTimeout(sinCalles,4000);
-  let zPrev=map.getZoom();map.on('zoomend',()=>{const z=map.getZoom();if((z>=9)!==(zPrev>=9))upd();zPrev=z});
+  let zPrev=map.getZoom();map.on('zoomend',()=>{const z=map.getZoom();if((z>=9)!==(zPrev>=9)){upd();if(verde)verde.setStyle({fillOpacity:z>=9?.16:.3})}zPrev=z});
   function zoneClick(z,e){selZone=z;zinfo(z);upd();L.popup().setLatLng(e.latlng).setContent(`<b>${esc(NAMES[z]||z)}</b><br>${chips(levelsFor([z]))}`).openOn(map)}
   function upd(){
     zl_.clearLayers();
