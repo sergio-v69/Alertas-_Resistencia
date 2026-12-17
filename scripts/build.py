@@ -84,6 +84,7 @@ for key,zz in E['zones'].items():
                 if any(pip(pt,r) for r in rs): cnt[n]=cnt.get(n,0)+1; break
     pv=[n for n,v in sorted(cnt.items(),key=lambda z:-z[1]) if v/tot>0.08]
     zones[key]={'d':'M'+'L'.join(f'{(a-x0):.1f} {(b-y0):.1f}' for a,b in P)+'Z','prov':pv,'deps':inc}
+    if not zz.get('nea',True): zones[key]['fuera']=1
 pts={n:[round(v-o,1) for v,o in zip(proj(a,b),(x0,y0))] for n,(a,b) in {
  'Resistencia':(-27.4514,-58.9867),'Barranqueras':(-27.4847,-58.9392),'Fontana':(-27.418,-59.028),'Puerto Vilelas':(-27.513,-58.938),
  'Corrientes':(-27.4692,-58.8306),'Formosa':(-26.1849,-58.1731),'Pcia. R. Sáenz Peña':(-26.785,-60.439),'Reconquista':(-29.15,-59.65),'Goya':(-29.14,-59.26)}.items()}
@@ -141,7 +142,7 @@ for v in E.get('avisos',[]):
 def huella(n): return hashlib.md5(open(os.path.join(B,'app',n),'rb').read()).hexdigest()[:6]
 RVER=huella('recomendaciones.png')
 JS={'id':E['id'],'sent':E['sent'],'read':E['read'],'res':E['res'],'items':E['items'],
-    'names':{k:nombre(k) for k in zones},'avisos':avisos,'share':share,'ver':E['id'][-14:]+'-'+huella('placa.png'),
+    'names':{k:nombre(k) for k in zones},'nea':[k for k in zones if not zones[k].get('fuera')],'avisos':avisos,'share':share,'ver':E['id'][-14:]+'-'+huella('placa.png'),
     'fly':f'alerta-smn-resistencia-{a0:%d-%m-%H%M}.png','fly_title':fly_title}
 tpl=open(os.path.join(B,'scripts','tpl.html'),encoding='utf-8').read()
 J=lambda o: json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')

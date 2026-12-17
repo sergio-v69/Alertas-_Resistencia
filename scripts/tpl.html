@@ -422,7 +422,8 @@ function avisos(){
   document.getElementById('avisos').innerHTML=h;
 }
 function table(){
-  const zs=[...new Set(items.map(i=>i.z))];
+  const NEAZ=E.nea?new Set(E.nea):null;
+  const zs=[...new Set(items.map(i=>i.z))].filter(z=>!NEAZ||NEAZ.has(z)||!G.zones[z]);
   zs.sort((x,y)=>(RESZ.includes(x)?-1:RESZ.includes(y)?1:0));
   document.querySelector('#ztab tbody').innerHTML=zs.map(z=>{const its=items.filter(i=>i.z===z);
     return `<tr class="${RESZ.includes(z)?'hl':''}"><td>${esc(NAMES[z]||z)}</td><td>${[...new Set(its.map(i=>i.ev+' '+LV[i.l].n.toLowerCase()))].map(esc).join(', ')}</td><td>${its.map(i=>esc(dt(i.a)+' a '+dt(i.b-1000))).join('<br>')}</td></tr>`}).join('');

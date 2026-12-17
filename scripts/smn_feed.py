@@ -163,10 +163,10 @@ def leer(now=None, fetch=get):
             a, b = clock(on), clock(I['expires'])
             if b <= sent: continue
             for desc, pts in I['areas']:
-                if not in_box(pts): continue
+                # todo el país para el mapa; 'nea' marca las zonas que van a la tabla y al flyer
                 h = hashlib.md5(' '.join(f'{la:.3f},{lo:.3f}' for la, lo in pts).encode()).hexdigest()
                 if h not in zkey:
-                    zkey[h] = None; zones[h] = {'poly': [[la, lo] for la, lo in pts], 'area': desc}
+                    zkey[h] = None; zones[h] = {'poly': [[la, lo] for la, lo in pts], 'area': desc, 'nea': in_box(pts)}
                 items.append([h, EM.Z(a), EM.Z(b - timedelta(seconds=1) if b.second == 0 else b), lv, I['event'] or 'Alerta'])
                 if any(pip(la, lo, pts) for la, lo in RES_PT):
                     d = html.unescape(I['description'])

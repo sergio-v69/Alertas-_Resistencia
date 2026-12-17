@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 import emision as EM
 E=EM.cargar(); RS=EM.resumen(E)
 CROP=(-63.3,-55.5,-23.8,-30.2)
-ITEMS=[(i['z'],i['a'],i['b'],i['l']) for i in E['_items'] if i['b']>E['_ref']]
+ITEMS=[(i['z'],i['a'],i['b'],i['l']) for i in E['_items'] if i['b']>E['_ref'] and E['zones'].get(i['z'],{}).get('nea',True)]  # el flyer muestra solo el NEA
 S=2; W,H=1080*S,1920*S
 WHITE=(255,255,255); INK=(30,30,30); MUT=(95,95,95); GREEN=(0,137,58); GREY=(230,230,230); DGREY=(67,64,65)
 AM=(255,208,52); NA=(255,161,48); RO=(230,60,45); VE=(0,137,58)
