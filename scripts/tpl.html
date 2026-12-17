@@ -300,7 +300,7 @@ const LM=(()=>{try{
   const rings=d=>(String(d).match(/M[^MZ]*/g)||[]).map(s=>s.slice(1).split('L').map(q=>{const v=q.trim().split(/[\s,]+/).map(Number);return inv(v[0],v[1])}));
   el.hidden=false;svg.style.display='none';
   const HEX=['#1fb35c','#ffd60a','#ff7a00','#e3191b'],EDGE=['#0d6b33','#8a6d00','#a34700','#7d0a0a'];
-  const map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5,minZoom:5,maxZoom:17,tap:true});
+  const map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5,minZoom:3.5,maxZoom:17,tap:true});
   const NEA=L.latLngBounds([inv(0,0),inv(VW,VH)]);
   map.fitBounds(NEA.pad(-.05));
   // países vecinos en oscuro: un rectángulo grande con el contorno de Argentina recortado
