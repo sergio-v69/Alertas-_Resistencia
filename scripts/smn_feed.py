@@ -51,6 +51,8 @@ def rss_items_texto(raw, err):
             print(f'  {i + 1}: {ls[i][:240]!r}', file=sys.stderr)
     cab = t[:3000].lower()
     if '<channel' not in cab or ('meteorol' not in cab and 'smn' not in cab):
+        tt = re.search(r'<title[^>]*>(.*?)</title>', t, re.S | re.I)
+        print('El SMN devolvió una página en lugar del RSS; título:', repr((tt.group(1).strip() if tt else '')[:160]), file=sys.stderr)
         raise ValueError('El RSS no parece del SMN')
     links = re.findall(r'<item\b.*?<link>\s*(https://ssl\.smn\.gob\.ar/[^<\s]+?)\s*</link>', t, re.S)
     links = [html.unescape(u) for u in links]
@@ -230,11 +232,16 @@ def salida(k, v):
 def main():
     force = '--force' in sys.argv
     now = datetime.now(UTC)
-    try:
-        E = leer(now)
-    except Exception as e:
-        print('No se pudo leer el feed del SMN:', repr(e), file=sys.stderr)
-        salida('changed', 'false'); sys.exit(1)
+    # El SMN a veces responde con una página de error en lugar del RSS; se reintenta varias veces antes de rendirse.
+    intentos = int(os.environ.get('SMN_INTENTOS', '8'))
+    for k in range(intentos):
+        try:
+            E = leer(now); break
+        except Exception as e:
+            print(f'No se pudo leer el feed del SMN (intento {k + 1} de {intentos}):', repr(e), file=sys.stderr)
+            if k == intentos - 1:
+                salida('changed', 'false'); sys.exit(1)
+            time.sleep(45)
     if E is None:
         E = sin_alertas(now)
     old = None
