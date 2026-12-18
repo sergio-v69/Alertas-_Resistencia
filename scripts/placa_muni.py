@@ -209,7 +209,7 @@ def wrap(t,f,mw):
 desc=EM.desc_vigente(E,RS).strip()
 if NIV and desc:
     sen=_re.split(r'(?<=\.)\s+',desc,maxsplit=1)
-    tit=_re.sub(r'^(El|La|Las|Los) (área|zona|zonas|áreas) (será|serán|estará|estarán) afectad[ao]s? por ','Se esperan ',sen[0])
+    tit=_re.sub(r'^(El|La|Las|Los) (área|zona|zonas|áreas) (será|serán|estará|estarán|continuará|continuarán)( siendo)? afectad[ao]s? por ','Se esperan ',sen[0])
     tit=tit[0].upper()+tit[1:]
     body=sen[1] if len(sen)>1 else ''
     body=_re.sub(r'^(Estas?|Las mismas|Los mismos) (podrían|podría)\b','Podrían',body)
@@ -225,7 +225,13 @@ col=LV.get(NIV,VE)
 tint=tuple(int(c+(255-c)*0.78) for c in col)
 htxt='ALERTA '+NIVN[NIV].upper() if NIV else 'SIN ALERTA PARA RESISTENCIA'
 hink=WHITE if NIV in (0,3) else INK
-for ft,lt,fb,lb in ((30,36,22,28),(29,34,21,27),(28,33,20,25),(26,31,19,24),(24,29,18,22),(22,27,16.5,20)):
+# si el texto del SMN es muy largo, se achica la letra y, como último recurso, se dejan
+# afuera las últimas oraciones del cuerpo (el texto completo sigue en la página)
+_bs=_re.split(r'(?<=\.)\s+',body) if body else ['']
+_fit=False
+for _n in range(len(_bs),0,-1):
+  body=' '.join(_bs[:_n])
+  for ft,lt,fb,lb in ((30,36,22,28),(29,34,21,27),(28,33,20,25),(26,31,19,24),(24,29,18,22),(22,27,16.5,20),(21,25,15.5,19)):
     tl=wrap(tit,F(900,ft),IW); bl=wrap(body,F(600,fb),IW)
     if len(tl)==2:  # repartir el título en dos líneas parejas
         ws=tit.split(); best=None
@@ -235,7 +241,8 @@ for ft,lt,fb,lb in ((30,36,22,28),(29,34,21,27),(28,33,20,25),(26,31,19,24),(24,
             if max(wa,wb)<=IW and (best is None or max(wa,wb)<best[0]): best=(max(wa,wb),[a_,b_])
         if best: tl=best[1]
     hh=len(tl)*lt+6+len(bl)*lb
-    if BAND+2*PAD+hh<=bottom-ey: break
+    if BAND+2*PAD+hh<=bottom-ey: _fit=True; break
+  if _fit: break
 bh=BAND+2*PAD+hh
 RR((P,ey,1080-P,ey+bh),22,fill=tint)
 RR((P,ey,1080-P,ey+BAND+22),22,fill=col)
