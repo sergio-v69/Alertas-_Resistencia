@@ -48,8 +48,12 @@ def resumen(E):
     s=E['_sent']; ref=E['_ref']; its=[i for i in res_items(E) if i['b']>ref]
     R={'sent':s,'ref':ref,'niv':0,'events':[],'desde':None,'hasta':None}
     if its:
-        R['desde']=max(s,min(i['a'] for i in its)); R['hasta']=max(i['b'] for i in its)
         R['niv']=max(i['l'] for i in its)
+        # el encabezado nombra el nivel más alto con su propio horario (pedido de Sergio, 19/12):
+        # si el rojo empieza a las 18 h, dice 'desde las 18 h' aunque antes rija naranja;
+        # lo que viene antes y después se ve en las franjas
+        top=[i for i in its if i['l']==R['niv']]
+        R['desde']=max(s,min(i['a'] for i in top)); R['hasta']=max(i['b'] for i in top)
         evs=[]
         for i in sorted(its,key=lambda i:(-i['l'],i['a'])):
             if i['ev'] not in evs: evs.append(i['ev'])
