@@ -34,7 +34,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # si el SMN pide bajar el ritmo (429), la lectura espera hasta unos 15 min
     steps:
       - uses: actions/checkout@v4
 

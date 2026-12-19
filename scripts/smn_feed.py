@@ -7,9 +7,8 @@ Uso: python scripts/smn_feed.py [--force]
 - Si la emisión es la misma que ya está guardada, no cambia el archivo (changed=false).
 - Escribe changed=true/false en $GITHUB_OUTPUT cuando corre en GitHub Actions.
 """
-import json, os, re, sys, html, hashlib, time, urllib.request
+import json, os, re, sys, html, hashlib, time, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import emision as EM
@@ -23,16 +22,40 @@ BOX = (-64.9, -53.4, -31.0, -22.6)  # lon0, lon1, lat0, lat1: zona del mapa (NEA
 UTC = timezone.utc
 RES_PT = EM.AMGR
 
+class Limitado(Exception):
+    """El SMN contestó 429 o 503: pide que se le consulte menos. 'espera' es su Retry-After en segundos (0 si no lo dice)."""
+    def __init__(self, url, code, espera):
+        super().__init__(f'HTTP {code} del SMN en {url} (Retry-After: {espera or "sin dato"})')
+        self.espera = espera
+
+PAUSA = float(os.environ.get('SMN_PAUSA', '0.8'))  # segundos mínimos entre un pedido y el siguiente
+_ultimo = [0.0]
+_cache = {}  # los CAP no cambian de contenido: lo ya bajado no se vuelve a pedir en la misma corrida
+
 def get(url, tries=3):
+    """Baja una dirección del SMN de a un pedido por vez, con pausa entre pedidos.
+    Ante un 429 o 503 no reintenta enseguida: avisa con Limitado para que main() espere."""
     if not url.startswith(HOST_OK):
         raise ValueError('URL fuera del SMN: ' + url)
+    if url in _cache:
+        return _cache[url]
     err = None
     for k in range(tries):
+        falta = _ultimo[0] + PAUSA - time.monotonic()
+        if falta > 0: time.sleep(falta)
+        _ultimo[0] = time.monotonic()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
-                return r.read()
+                raw = r.read()
+            if url != FEED and url != FEED_ACP: _cache[url] = raw
+            return raw
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503):
+                ra = (e.headers.get('Retry-After') or '').strip()
+                raise Limitado(url, e.code, int(ra) if ra.isdigit() else 0)
+            err = e; time.sleep(5 * (k + 1))
         except Exception as e:
-            err = e; time.sleep(3 * (k + 1))
+            err = e; time.sleep(5 * (k + 1))
     raise err
 
 def txt(el, tag):
@@ -138,11 +161,14 @@ def leido(fetch, url, parser, tries=3, wait=20):
         try:
             return parser(fetch(url))
         except ET.ParseError as e:
+            _cache.pop(url, None)  # no guardar un archivo cortado
             print(f'XML incompleto o mal formado en {url}: {e} (intento {k + 1} de {tries})', file=sys.stderr)
             if k == tries - 1: raise ValueError(f'XML mal formado en {url}: {e}')
             time.sleep(wait * (k + 1))
 
-def leer(now=None, fetch=get):
+def leer(now=None, fetch=get, publicada=None):
+    """Lee la emisión vigente. Si 'publicada' es el id de la emisión ya guardada y el RSS
+    sigue trayendo esa misma, devuelve {'mismo': id} sin bajar los CAP (un solo pedido al SMN)."""
     now = now or datetime.now(UTC)
     links = leido(fetch, FEED, rss_items)
     st = [(stamp(u), u) for u in links]
@@ -150,9 +176,11 @@ def leer(now=None, fetch=get):
     if not st:
         return None  # feed válido pero sin alertas
     top = max(t for t, _ in st)
+    if publicada and top.strftime('CAP_%Y%m%d%H%M%S') == publicada:
+        return {'mismo': publicada}
     emi = [u for t, u in st if t >= top - timedelta(minutes=60)]
-    with ThreadPoolExecutor(8) as ex:
-        caps = list(ex.map(lambda u: leido(fetch, u, parse_cap), emi))
+    print(f'Emisión nueva en el RSS: bajo {len(emi)} archivos CAP de a uno.', file=sys.stderr)
+    caps = [leido(fetch, u, parse_cap) for u in emi]
     clock, utc_clock = make_clock(caps, now)
     sent = max(clock(c['sent']) for c in caps if c['sent'])
     zones = {}; zkey = {}; items = []; descs = {}
@@ -204,6 +232,9 @@ def leer_avisos(fetch, clock, now):
     for u in links[:40]:
         try:
             c = parse_cap(fetch(u))
+        except Limitado as e:
+            print('Avisos a corto plazo: el SMN pidió bajar el ritmo; sigo con los que ya leí.', e, file=sys.stderr)
+            break
         except Exception:
             continue
         for I in c['infos']:
@@ -232,21 +263,41 @@ def salida(k, v):
 def main():
     force = '--force' in sys.argv
     now = datetime.now(UTC)
-    # El SMN a veces responde con una página de error en lugar del RSS; se reintenta varias veces antes de rendirse.
-    intentos = int(os.environ.get('SMN_INTENTOS', '8'))
+    old = None
+    if os.path.exists(EM.RUTA):
+        old = json.load(open(EM.RUTA, encoding='utf-8'))
+    publicada = None if force or not old or old.get('sin_alertas') else old.get('id')
+    # El SMN a veces responde con una página de error en lugar del RSS, o con 429 (demasiados pedidos).
+    # Ante un 429 se espera lo que pide (Retry-After) o cada vez más, sin repetir lo ya bajado.
+    intentos = int(os.environ.get('SMN_INTENTOS', '6'))
+    esperas_429 = [60, 120, 180, 240, 300]
     for k in range(intentos):
         try:
-            E = leer(now); break
+            E = leer(now, publicada=publicada); break
         except Exception as e:
             print(f'No se pudo leer el feed del SMN (intento {k + 1} de {intentos}):', repr(e), file=sys.stderr)
             if k == intentos - 1:
                 salida('changed', 'false'); sys.exit(1)
-            time.sleep(45)
+            if isinstance(e, Limitado):
+                w = max(e.espera, esperas_429[min(k, len(esperas_429) - 1)])
+                w = min(w, 600)
+                print(f'El SMN pidió consultar menos: espero {w} s antes de volver a probar.', file=sys.stderr)
+            else:
+                w = 45
+            time.sleep(w)
+    if E and E.get('mismo'):
+        # Misma emisión que la publicada: no se bajó nada más. Solo se mira si por la hora cambió lo que rige.
+        V = dict(old); V['armado'] = EM.Z(now); V['read'] = EM.Z(now)
+        nueva = EM.clave_vigente(EM.preparar(dict(V)))
+        if nueva == old.get('vigente'):
+            print('Sin cambios: la emisión', old.get('id'), 'ya está publicada y lo que rige no cambió.')
+            salida('changed', 'false'); return
+        V['vigente'] = nueva
+        json.dump(V, open(EM.RUTA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('Misma emisión', old.get('id'), '· se rehace el flyer con lo que rige a las', EM.hora(now), nueva)
+        salida('changed', 'true'); return
     if E is None:
         E = sin_alertas(now)
-    old = None
-    if os.path.exists(EM.RUTA):
-        old = json.load(open(EM.RUTA, encoding='utf-8'))
     same = old and old.get('id') == E['id'] or (old and E.get('sin_alertas') and old.get('sin_alertas'))
     if same:
         # Misma emisión: igual se rehace el flyer si por la hora cambió lo que rige
