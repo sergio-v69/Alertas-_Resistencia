@@ -37,6 +37,10 @@ jobs:
     timeout-minutes: 25  # si el SMN pide bajar el ritmo (429), la lectura espera hasta unos 15 min
     steps:
       - uses: actions/checkout@v4
+        with:
+          # lo último de main, no la versión del momento en que se pidió la corrida:
+          # si quedó en cola detrás de otra que ya publicó, así parte de esa publicación
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
