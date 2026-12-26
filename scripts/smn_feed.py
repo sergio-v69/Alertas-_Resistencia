@@ -73,11 +73,19 @@ def rss_items_texto(raw, err):
         for i in range(max(0, n - 3), min(len(ls), n + 1)):
             print(f'  {i + 1}: {ls[i][:240]!r}', file=sys.stderr)
     cab = t[:3000].lower()
-    if '<channel' not in cab or ('meteorol' not in cab and 'smn' not in cab):
-        tt = re.search(r'<title[^>]*>(.*?)</title>', t, re.S | re.I)
-        print('El SMN devolvió una página en lugar del RSS; título:', repr((tt.group(1).strip() if tt else '')[:160]), file=sys.stderr)
-        raise ValueError('El RSS no parece del SMN')
+    tt = re.search(r'<title[^>]*>(.*?)</title>', t, re.S | re.I)
+    titulo = (tt.group(1).strip() if tt else '')[:160]
     links = re.findall(r'<item\b.*?<link>\s*(https://ssl\.smn\.gob\.ar/[^<\s]+?)\s*</link>', t, re.S)
+    if not links:
+        # A veces el SMN sirve el RSS con otro formato (título 'RSS CAP SMN' pero sin <channel> al principio):
+        # se toman igual los enlaces a archivos CAP del propio SMN que aparezcan en el texto.
+        links = re.findall(r'(https://(?:ssl|www3|www)\.smn\.gob\.ar/[^\s"\'<>]*CAP_\d{14}[^\s"\'<>]*)', t)
+        links = list(dict.fromkeys(links))
+    smn = 'smn' in (titulo + cab).lower() or 'meteorol' in (titulo + cab).lower()
+    if not links or not smn:
+        print('El SMN devolvió una página en lugar del RSS; título:', repr(titulo), file=sys.stderr)
+        print('  comienzo:', repr(t[:400]), file=sys.stderr)
+        raise ValueError('El RSS no parece del SMN')
     links = [html.unescape(u) for u in links]
     print(f'Uso {len(links)} enlaces sacados del texto del RSS.', file=sys.stderr)
     return links
@@ -88,7 +96,7 @@ def rss_items(raw):
     except ET.ParseError as e:
         return rss_items_texto(raw, e)
     ch = root.find('channel')
-    if ch is None: raise ValueError('No es un RSS')
+    if ch is None: return rss_items_texto(raw, 'sin <channel>')
     title = (txt(ch, 'title') + ' ' + txt(ch, 'description') + ' ' + txt(ch, 'copyright')).lower()
     if 'meteorol' not in title and 'smn' not in title:
         raise ValueError('El RSS no parece del SMN')
