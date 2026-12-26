@@ -75,12 +75,14 @@ def rss_items_texto(raw, err):
     cab = t[:3000].lower()
     tt = re.search(r'<title[^>]*>(.*?)</title>', t, re.S | re.I)
     titulo = (tt.group(1).strip() if tt else '')[:160]
-    links = re.findall(r'<item\b.*?<link>\s*(https://ssl\.smn\.gob\.ar/[^<\s]+?)\s*</link>', t, re.S)
-    if not links:
-        # A veces el SMN sirve el RSS con otro formato (título 'RSS CAP SMN' pero sin <channel> al principio):
-        # se toman igual los enlaces a archivos CAP del propio SMN que aparezcan en el texto.
-        links = re.findall(r'(https://(?:ssl|www3|www)\.smn\.gob\.ar/[^\s"\'<>]*CAP_\d{14}[^\s"\'<>]*)', t)
-        links = list(dict.fromkeys(links))
+    # Enlaces de los items en cualquiera de los servidores del SMN, más cualquier enlace a un archivo CAP
+    # que aparezca en el texto (a veces el SMN sirve el RSS con otro formato o mezcla servidores).
+    links = re.findall(r'<item\b.*?<link>\s*(https://(?:ssl|www3|www)\.smn\.gob\.ar/[^<\s]+?)\s*</link>', t, re.S)
+    links += re.findall(r'(https://(?:ssl|www3|www)\.smn\.gob\.ar/[^\s"\'<>]*CAP_\d{14}[^\s"\'<>]*)', t)
+    links = list(dict.fromkeys(html.unescape(u) for u in links))
+    hosts = {}
+    for u in links: h = u.split('/')[2]; hosts[h] = hosts.get(h, 0) + 1
+    print('Servidores en el RSS:', hosts, file=sys.stderr)
     smn = 'smn' in (titulo + cab).lower() or 'meteorol' in (titulo + cab).lower()
     if not links or not smn:
         print('El SMN devolvió una página en lugar del RSS; título:', repr(titulo), file=sys.stderr)
